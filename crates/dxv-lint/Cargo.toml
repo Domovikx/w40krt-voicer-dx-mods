@@ -1,0 +1,11 @@
+[package]
+name = "dxv-lint"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Инварианты данных: дубли GUID, покрытие, дрейф схемы"
+
+[lib]
+name = "dxv_lint"
+path = "src/lib.rs"

@@ -1,0 +1,11 @@
+[package]
+name = "dxv-corpus"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Разбор игры: ruRU.json, Sound.json, blueprints-pack.bbp -> карта корпуса"
+
+[lib]
+name = "dxv_corpus"
+path = "src/lib.rs"

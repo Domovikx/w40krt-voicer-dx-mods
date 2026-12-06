@@ -1,0 +1,6 @@
+[toolchain]
+# Одна версия у всех и в CI (совпадает с Third-Crisis-Neon-Nights-Mods).
+# Установка: rustup toolchain install 1.100.0
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

@@ -1,0 +1,42 @@
+# Сборка и артефакты
+target/
+**/*.rs.bk
+
+# Аудио — АРТЕФАКТ сборки, не исходник (решение 2026-12-06: репозиторий с чистого листа)
+Localization/
+output/
+*.wav
+*.opus
+*.part
+
+# Исключение: референсы голосов — это ИСХОДНИК, а не артефакт
+!refs/**/*.wav
+
+# Сырьё и кэши
+tmp/
+.tmp/
+catalog_2/raw/
+catalog_2/private/
+private/
+*.log
+*.cache
+
+# Python-шим: только код, без venv
+inference/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# TS/UI
+node_modules/
+ui/dist/
+ui/node_modules/
+
+# Редакторы/ОС
+.vscode/
+.idea/
+Thumbs.db
+nul
+
+# Локальные черновики (не версионируются)
+*todo*

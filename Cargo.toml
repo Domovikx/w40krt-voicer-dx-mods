@@ -1,0 +1,20 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.100"
+
+[workspace.dependencies]
+# Внешние зависимости добавляются по мере надобности крейта (этапы 1–3 плана
+# docs/MIGRATION_RUST_FIRST.md). Держим минимум: каждое новое — это +1 шаг
+# сборки, +1 лицензия, +1 риск.
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

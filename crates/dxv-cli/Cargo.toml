@@ -1,0 +1,19 @@
+[package]
+name = "dxv-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "dxv — единый CLI пайплайна DomovikX Voice (Rogue Trader)"
+
+[[bin]]
+name = "dxv"
+path = "src/main.rs"
+
+[dependencies]
+dxv-corpus = { path = "../dxv-corpus" }
+dxv-catalog = { path = "../dxv-catalog" }
+dxv-audio = { path = "../dxv-audio" }
+dxv-lint = { path = "../dxv-lint" }
+dxv-tts = { path = "../dxv-tts" }
+dxv-release = { path = "../dxv-release" }
