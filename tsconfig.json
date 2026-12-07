@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "es2023",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "skipLibCheck": true,
+    "lib": ["es2023"],
+    "types": ["node"]
+  },
+  "include": ["schema/**/*.mts", "data/**/*.mts", "tools/**/*.mts", "tmp/**/*.mts"],
+  "exclude": ["node_modules", "target", "Localization", "output"]
+}

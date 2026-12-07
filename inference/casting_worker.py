@@ -1,0 +1,177 @@
+"""Кастинг-воркер: единственный разрешённый Python — инференс.
+
+Принимает список заданий (JSON-мост из `tools/prepare_jobs.mts`), грузит
+VoxCPM2 ОДИН раз и генерирует WAV по папкам. Никакой логики каталога, вики
+или решений здесь нет: пришло задание — вернули файл.
+
+Протокол:
+  Задание: {"id","text","prompt"?,"refPath"?,"cfg","steps","outPath"}.
+  Если есть "refPath" — режим КЛОНИРОВАНИЯ (голос берётся из референса),
+  "prompt" тогда добавляет только стиль. Без "refPath" — режим ДИЗАЙНА.
+
+  stdout — построчный JSON-отчёт по каждому заданию;
+  stderr — прогресс и предупреждения;
+  выход — `tmp/casting/<cast>/*.wav` (в git не идёт).
+
+Возобновляемо: существующий WAV пропускается (--force чтобы перезаписать).
+
+Запуск:
+  C:\\tools\\voxcpm2\\.venv\\Scripts\\python.exe inference\\casting_worker.py \
+      --jobs data/build/tts-jobs.json [--limit N] [--force] [--device cuda]
+"""
+
+from __future__ import annotations
+
+# torchaudio 2.11 читает аудио только через torchcodec, а тому нужны SHARED-DLL
+# ffmpeg (gyan-сборка статическая — не подходит). Фикс портирован из воркера
+# TSSR (voxcpmworker.py): подключаем каталог shared-сборки до импорта torch.
+import os
+
+
+def _add_ffmpeg_dlls() -> list:
+    root = os.environ.get("W40KRT_FFMPEG_SHARED", "C:/tools/ffmpeg-shared")
+    handles: list = []
+    if not os.path.isdir(root):
+        return handles
+    for entry in sorted(os.listdir(root), reverse=True):
+        bin_dir = os.path.join(root, entry, "bin")
+        if os.path.isdir(bin_dir):
+            handles.append(os.add_dll_directory(os.path.abspath(bin_dir)))
+            return handles
+    return handles
+
+
+_DLL_DIRS = _add_ffmpeg_dlls()
+
+import argparse
+import json
+import sys
+import time
+import wave
+from pathlib import Path
+
+import numpy as np
+
+MODEL_DIR = r"C:\tools\voxcpm2\models\VoxCPM2"
+
+
+def save_wav(path: Path, wav: np.ndarray, sr: int) -> dict:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = np.asarray(wav, dtype=np.float32).reshape(-1)
+    pcm = (np.clip(data, -1.0, 1.0) * 32767.0).astype(np.int16)
+    with wave.open(str(path), "wb") as fh:
+        fh.setnchannels(1)
+        fh.setsampwidth(2)
+        fh.setframerate(int(sr))
+        fh.writeframes(pcm.tobytes())
+    return {"sr": int(sr), "sec": round(len(pcm) / sr, 2), "bytes": path.stat().st_size}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--jobs", required=True)
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--device", default="cuda")
+    # Денойзер (штатный ZipEnhancer VoxCPM2) нужен только для ГРЯЗНЫХ референсов
+    # (записи из игры с комнатой/ревербом). Для чистых сгенерированных — выключен.
+    ap.add_argument("--denoise", action="store_true")
+    ap.add_argument("--root", default=".")
+    args = ap.parse_args()
+
+    root = Path(args.root).resolve()
+    jobs = json.loads(Path(args.jobs).read_text(encoding="utf-8"))
+    if args.limit:
+        jobs = jobs[: args.limit]
+
+    from voxcpm import VoxCPM
+
+    t0 = time.perf_counter()
+    model = VoxCPM.from_pretrained(
+        MODEL_DIR,
+        load_denoiser=args.denoise,
+        optimize=False,
+        device=args.device,
+        local_files_only=not args.denoise,
+    )
+    sr = int(getattr(model.tts_model, "sample_rate", 48000))
+    print(
+        json.dumps(
+            {"stage": "load", "seconds": round(time.perf_counter() - t0, 1), "jobs": len(jobs), "sr": sr}
+        ),
+        flush=True,
+    )
+
+    done = skipped = failed = 0
+    total_audio = 0.0
+    t_start = time.perf_counter()
+
+    for index, job in enumerate(jobs, start=1):
+        out = root / job["outPath"]
+        if out.exists() and not args.force:
+            skipped += 1
+            print(json.dumps({"id": job["id"], "status": "skip"}), flush=True)
+            continue
+        # Два режима: design (промпт в скобках) и clone (референс + стиль).
+        text = f"({job['prompt']}){job['text']}" if job.get("prompt") else job["text"]
+        ref = root / job["refPath"] if job.get("refPath") else None
+        if ref is not None and not ref.exists():
+            failed += 1
+            print(json.dumps({"id": job["id"], "status": "error", "error": f"нет референса {ref}"}), flush=True)
+            continue
+        started = time.perf_counter()
+        try:
+            wav = model.generate(
+                text=text,
+                reference_wav_path=str(ref) if ref is not None else None,
+                denoise=bool(job.get("denoise", False)),
+                cfg_value=float(job.get("cfg", 2.0)),
+                inference_timesteps=int(job.get("steps", 10)),
+            )
+            meta = save_wav(out, wav, sr)
+            elapsed = time.perf_counter() - started
+            total_audio += meta["sec"]
+            done += 1
+            print(
+                json.dumps(
+                    {
+                        "id": job["id"],
+                        "status": "ok",
+                        "gen": round(elapsed, 2),
+                        "audio": meta["sec"],
+                        "rtf": round(elapsed / meta["sec"], 2) if meta["sec"] else None,
+                        "file": job["outPath"],
+                    },
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+        except Exception as exc:  # noqa: BLE001 — падение одной фразы не должно ронять очередь
+            failed += 1
+            print(json.dumps({"id": job["id"], "status": "error", "error": str(exc)[:300]}, ensure_ascii=False), flush=True)
+            continue
+        if index % 10 == 0:
+            wall = time.perf_counter() - t_start
+            print(f"[{index}/{len(jobs)}] ok={done} skip={skipped} fail={failed} wall={wall:.0f}s", file=sys.stderr, flush=True)
+
+    wall = time.perf_counter() - t_start
+    print(
+        json.dumps(
+            {
+                "stage": "summary",
+                "done": done,
+                "skipped": skipped,
+                "failed": failed,
+                "audio_seconds": round(total_audio, 1),
+                "wall_seconds": round(wall, 1),
+                "realtime_factor": round(wall / total_audio, 2) if total_audio else None,
+            },
+            ensure_ascii=False,
+        ),
+        flush=True,
+    )
+    return 0 if failed == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,45 @@
+import type { CastContract } from "../../cast.types.mts";
+
+/**
+ * Pasqal Haneumann — контракт голоса.
+ *
+ * Описание голоса НЕ хранится строкой: оно выводится из `profile`
+ * (`data/casts/design.mts`), чтобы описание и параметры не разъезжались.
+ * Рабочая точка по замерам 2026-12-07: cfg 2.0, 10 шагов.
+ */
+export const Pasqal_Haneumann: CastContract = {
+  name: "Pasqal Haneumann",
+  gender: "M",
+  profile: {
+    role: "Техножрец Адептус Механикус",
+    age: {
+      bucket: "forties",
+      from: 40,
+      to: 50,
+      describedEn: "in his forties",
+      basis: "роль техножреца, зрелый",
+    },
+    origin: "Адептус Механикус",
+    traits: {
+      pitch: "mid",
+      tempo: "slow",
+      timbre: "сухой, технический",
+      manner: "педантичная точность",
+    },
+    prompt: {
+      roleEn: "tech-priest",
+      textured: "mid-range, dry and technical",
+      presentation: "slow and pedantic, precise",
+    },
+    sources: ["https://warhammer40k.fandom.com/wiki/Pasqal_Haneumann"],
+    status: "verified",
+  },
+  audition: [
+    "Благодарю тебя, Омниссия, что даруешь мне возможность воплотиться инфохищником, что следует за Знанием!",
+    "Субъект не опознан. Это — не благословенный Амарнат. Незнакомец, я запрашиваю твое имя. Откуда тебе известен девиз моего наставника?",
+    "Моя мощь — залог моих полномочий. Признай их или пожалеешь, ретивый дух!",
+    "Информация о том, что гимн восстановления контактной цепи является паролем для проникновения в укрытие электрожрецов, занесена в архив.",
+  ],
+  engine: "voxcpm2",
+  params: { cfg: 2.0, steps: 10 },
+};

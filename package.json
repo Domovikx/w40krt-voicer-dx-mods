@@ -1,0 +1,29 @@
+{
+  "name": "w40krt-voicer-dx-mods",
+  "private": true,
+  "type": "module",
+  "description": "DomovikX Voice для Warhammer 40,000: Rogue Trader — схема данных (TS) + Rust-вычисления",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test data/*.test.mts data/annotations/*.test.mts data/casts/*.test.mts schema/*.test.mts tools/*.test.mts",
+    "speakers": "node tools/catalog_speakers.mts",
+    "speakers:check": "node tools/catalog_speakers.mts --check",
+    "voices:scaffold": "node tools/voices_scaffold.mts",
+    "emit": "node tools/emit_mts.mts",
+    "verify": "npm run typecheck && npm run speakers:check && npm run genders:check && npm test",
+    "catalog:extract": "node tools/catalog_extract.mts",
+    "genders": "node tools/genders.mts",
+    "genders:check": "node tools/genders.mts --check",
+    "wiki": "node tools/wiki_fetch.mts"
+  },
+  "dependencies": {
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3"
+  }
+}
