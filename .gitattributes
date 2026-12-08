@@ -1,0 +1,15 @@
+# Аудио и бинарные артефакты: НЕ трогать переводы строк. Без этого git может
+# «нормализовать» байты (в логе коммита видно "LF will be replaced by CRLF"),
+# и файл станет битым — как в TSSR (.gitattributes: `*.opus binary`).
+*.opus binary
+*.wav binary
+*.dll binary
+*.pdb binary
+*.bnk binary
+*.pck binary
+
+# Текст — LF в репозитории, как принято в проекте
+*.mts text eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.md text eol=lf
