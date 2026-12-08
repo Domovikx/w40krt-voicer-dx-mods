@@ -1,14 +1,17 @@
 {
  "pack": "w40krt-voice-fr",
- "version": "0.0.1",
+ "version": "0.1.0",
  "lang": "fr",
- "built": "2026-12-08T16:26:57.912Z",
+ "built": "2026-12-08T16:53:37.466Z",
  "engine": "voxcpm2",
- "phrases": 4,
- "bytes": 157248,
+ "phrases": 3,
+ "mappingEntries": 11,
+ "bytes": 91308,
  "audio": "Localization/",
- "mappings": "mappings/mappings.json",
+ "mappings": "mappings/",
+ "incomplete": 0,
  "hashes": {
-  "mappings/mappings.json": "sha256:1396c1faecc668115aa1bdcddc09ee24429690b72cda0cd7782665b20a211a55"
+  "mappings/Abelard_Werserian.json": "sha256:49ae1be87783505a9398febfbb4a400a234d9d125a33c5367f21ffd624e3625c",
+  "mappings/Cassia_Orsellio.json": "sha256:73a675cdf132b0d6a903b5d0bed8351626b85d7a89e6442fa1e74ff8a0c565ec"
  }
 }

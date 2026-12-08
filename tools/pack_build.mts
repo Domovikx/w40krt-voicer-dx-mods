@@ -1,34 +1,44 @@
 /**
- * `pack_build` — собрать ГОТОВЫЙ пак: WAV из прогона → Opus + mappings + манифест.
+ * `pack_build` — собрать ГОТОВЫЙ пак: склеенные фразы → Opus + mappings + манифест.
  *
- * Что на выходе (см. docs/ARTIFACTS.md):
- *
- *   pack/<lang>/Localization/<Cast>/<guid>.opus   аудио, имена = GUID
- *   pack/<lang>/mappings/mappings.json            {"entries":[{"t": текст, "w": путь}]}
- *   pack/<lang>/manifest.json                     версия, счётчики, хеши
+ * Главное правило (как в старом моде, проверено по его mappings):
+ *   • ОДИН файл на ФРАЗУ (`<guid>.opus`), внутри — все части, озвученные РАЗНЫМИ
+ *     кастами (Абеляр + нарратор) и склеенные;
+ *   • в mappings на эту фразу идёт N+1 записей: текст каждой части и вся фраза
+ *     целиком, все указывают на один и тот же файл;
+ *   • тексты в mappings нормализованы (`tools/text_normalize.mts`) — мод сравнивает
+ *     их с нормализованным текстом из игры, иначе не найдёт;
+ *   • mappings шардируются по бакету (`mappings/<Cast>.json`): один файл на 35 тыс.
+ *     записей — это мегабайты JSON на каждую загрузку.
  *
  * Запуск:
- *   node tools/pack_build.mts --jobs data/build/tts-variants.json --lang ru --post final
+ *   node tools/pack_build.mts --parts data/build/parts.ru.jsonl \
+ *        --audio tmp/phrases/ru/final --lang ru
  */
 
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 
 import { AUDIO } from "../data/audio.mts";
+import { normalizeText } from "./text_normalize.mts";
 
 const ROOT = join(import.meta.dirname ?? ".", "..");
 
-interface Job {
-  readonly id: string;
-  readonly cast: string;
-  readonly guid?: string;
-  readonly lang?: string;
+interface Part {
+  readonly guid: string;
+  readonly character: string;
+  readonly lang: string;
+  readonly index: number;
+  readonly speaker: string;
   readonly text: string;
-  readonly outPath: string;
-  readonly engine?: string;
-  readonly seed?: number;
+  readonly mismatch?: boolean;
+}
+
+interface Entry {
+  t: string;
+  w: string;
 }
 
 function arg(argv: readonly string[], name: string, fallback?: string): string | undefined {
@@ -36,74 +46,98 @@ function arg(argv: readonly string[], name: string, fallback?: string): string |
   return i !== -1 ? argv[i + 1] : fallback;
 }
 
-/** Имя файла в паке: GUID, если он есть, иначе — id задания без запрещённых символов. */
-function fileName(job: Job): string {
-  const base = job.guid ? job.guid.toLowerCase() : job.id;
-  return `${base.replace(/[^a-z0-9._-]/gi, "_")}.opus`;
-}
-
 function main(): number {
   const argv = process.argv.slice(2);
-  const jobsPath = arg(argv, "--jobs");
+  const partsPath = arg(argv, "--parts");
+  const audioDir = arg(argv, "--audio");
   const lang = arg(argv, "--lang", "ru")!;
-  const post = arg(argv, "--post", "final")!;
-  const outRoot = join(ROOT, "pack", lang);
-  if (!jobsPath) {
-    console.error("использование: node tools/pack_build.mts --jobs <jobs.json> [--lang ru] [--post final]");
+  if (!partsPath || !audioDir) {
+    console.error("использование: node tools/pack_build.mts --parts <parts.jsonl> --audio <dir с <guid>.wav> [--lang ru]");
     return 2;
   }
 
-  const all = JSON.parse(readFileSync(jobsPath, "utf8")) as Job[];
-  // В пак кладём только задания своего языка (языковой тест держит все 8 сразу).
-  const jobs = all.filter((job) => (job.lang ?? lang) === lang);
-  const entries: { t: string; w: string }[] = [];
+  const outRoot = join(ROOT, "pack", lang);
+
+  // guid → части (порядок по index), бакет берём из первой части
+  const byGuid = new Map<string, Part[]>();
+  for (const line of readFileSync(partsPath, "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    const part = JSON.parse(line) as Part;
+    if (part.lang !== lang) continue;
+    const list = byGuid.get(part.guid) ?? [];
+    list.push(part);
+    byGuid.set(part.guid, list);
+  }
+
+  const shards = new Map<string, Entry[]>();
+  const incomplete: string[] = [];
   let encoded = 0;
   let bytes = 0;
-  const missing: string[] = [];
 
-  for (const job of jobs) {
-    const src = join(ROOT, job.outPath);
-    const finalSrc = join(dirname(src), post, job.outPath.split(/[\\/]/).pop()!);
-    const wav = existsSync(finalSrc) ? finalSrc : src;
-    if (!existsSync(wav)) {
-      missing.push(job.outPath);
+  for (const [guid, parts] of byGuid) {
+    parts.sort((a, b) => a.index - b.index);
+    const bucket = parts[0]!.character;
+    const src = join(ROOT, audioDir, `${guid}.wav`);
+    if (!existsSync(src)) {
+      incomplete.push(guid);
       continue;
     }
 
-    const rel = join("Localization", job.cast, fileName(job));
+    const rel = `Localization/${bucket}/${guid}.opus`;
     const dst = join(outRoot, rel);
     mkdirSync(dirname(dst), { recursive: true });
 
-    // Атомарная запись: ffmpeg пишет в .part, потом rename — битый файл не попадёт в пак.
+    // Атомарная запись: ffmpeg пишет .part, потом rename — битый файл в пак не попадёт.
     const tmp = `${dst}.part`;
     execFileSync(
       "ffmpeg",
       [
         "-y", "-loglevel", "error",
-        "-i", wav,
+        "-i", src,
         "-ac", String(AUDIO.channels),
         "-ar", String(AUDIO.opus.sampleRate),
         "-c:a", AUDIO.opus.codec,
         "-b:a", `${AUDIO.opus.bitrateKbps}k`,
-        "-f", "opus", // расширение .part ffmpeg сам не распознаёт
+        "-f", "opus",
         tmp,
       ],
       { stdio: "pipe" },
     );
     rmSync(dst, { force: true });
     renameSync(tmp, dst);
-
     encoded += 1;
     bytes += statSync(dst).size;
-    entries.push({ t: job.text, w: rel.replace(/\\/g, "/") });
+
+    // Записи: каждая часть + вся фраза, все на один файл (как в старом моде).
+    const entries = shards.get(bucket) ?? [];
+    const seen = new Set(entries.map((e) => e.t));
+    const texts = parts.map((p) => normalizeText(p.text)).filter(Boolean);
+    for (const t of texts) {
+      if (seen.has(t)) continue;
+      seen.add(t);
+      entries.push({ t, w: rel });
+    }
+    const whole = normalizeText(parts.map((p) => p.text).join(" "));
+    if (whole && !seen.has(whole)) entries.push({ t: whole, w: rel });
+    shards.set(bucket, entries);
   }
 
-  // Чистим хвосты прошлой сборки: файл, которого нет в новой раскладке, удаляем —
-  // иначе в паке копятся реплики от старых прогонов (поймано 2026-12-08: в паке
-  // остались фразы первого языкового теста и раздули его с 32 до 42 файлов).
-  const keep = new Set(entries.map((e) => e.w));
+  // mappings: шард на бакет, формат мода {"entries":[{"t","w"}]}
+  const mapsDir = join(outRoot, "mappings");
+  mkdirSync(mapsDir, { recursive: true });
+  const hashes: Record<string, string> = {};
+  let entriesTotal = 0;
+  for (const [bucket, entries] of shards) {
+    entries.sort((a, b) => a.w.localeCompare(b.w) || a.t.localeCompare(b.t));
+    const file = join(mapsDir, `${bucket}.json`);
+    writeFileSync(file, `${JSON.stringify({ version: 1, entries }, null, 1)}\n`, "utf8");
+    hashes[`mappings/${bucket}.json`] = `sha256:${createHash("sha256").update(readFileSync(file)).digest("hex")}`;
+    entriesTotal += entries.length;
+  }
+
+  // Чистим хвосты прошлой сборки: аудио без фразы и mappings без бакета.
   let removed = 0;
-  const audioRoot = join(outRoot, "Localization");
+  const keepAudio = new Set([...byGuid.keys()].filter((g) => existsSync(join(ROOT, audioDir, `${g}.wav`))));
   const walk = (dir: string): void => {
     if (!existsSync(dir)) return;
     for (const name of readdirSync(dir)) {
@@ -112,49 +146,54 @@ function main(): number {
         walk(path);
         continue;
       }
-      const rel = relative(outRoot, path).replace(/\\/g, "/");
-      if (name.endsWith(".opus") && !keep.has(rel)) {
+      if (name.endsWith(".opus") && !keepAudio.has(basename(name, ".opus"))) {
         rmSync(path, { force: true });
         removed += 1;
       }
     }
   };
-  walk(audioRoot);
-
-  // mappings: формат мода — {"entries":[{"t": текст, "w": путь}]}
-  const mappingsPath = join(outRoot, "mappings", "mappings.json");
-  mkdirSync(dirname(mappingsPath), { recursive: true });
-  writeFileSync(mappingsPath, JSON.stringify({ version: 1, entries }, null, 1), "utf8");
-  const mappingsSha = createHash("sha256").update(readFileSync(mappingsPath)).digest("hex");
+  walk(join(outRoot, "Localization"));
+  for (const name of existsSync(mapsDir) ? readdirSync(mapsDir) : []) {
+    if (!name.endsWith(".json")) continue;
+    if (!shards.has(basename(name, ".json"))) {
+      rmSync(join(mapsDir, name), { force: true });
+      removed += 1;
+    }
+  }
 
   const manifest = {
     pack: `w40krt-voice-${lang}`,
-    version: "0.0.1",
+    version: "0.1.0",
     lang,
     built: new Date().toISOString(),
-    engine: jobs[0]?.engine ?? "voxcpm2",
-    phrases: entries.length,
+    engine: "voxcpm2",
+    phrases: keepAudio.size,
+    mappingEntries: entriesTotal,
     bytes,
     audio: "Localization/",
-    mappings: "mappings/mappings.json",
-    hashes: { "mappings/mappings.json": `sha256:${mappingsSha}` },
+    mappings: "mappings/",
+    incomplete: incomplete.length,
+    hashes,
   };
   writeFileSync(join(outRoot, "manifest.json"), `${JSON.stringify(manifest, null, 1)}\n`, "utf8");
   writeFileSync(
     join(outRoot, "INSTALL.md"),
     `# Установка пака ${lang}\n\n` +
-      `1. Скопировать \`Localization/\` и \`mappings/\` в папку мода:\n` +
+      `1. Скопировать содержимое \`pack/${lang}/\` в папку мода:\n` +
       `   \`<мод>/Localization/${lang === "ru" ? "ruRU" : lang}/\`\n` +
+      `   (папки \`Localization/\` и \`mappings/\` — рядом, как в оригинальном моде)\n` +
       `2. Включить в UMM язык \`${lang}\`.\n\n` +
-      `Файлов: ${entries.length}, размер: ${(bytes / 1024 / 1024).toFixed(1)} МБ.\n`,
+      `Фраз: ${keepAudio.size}, записей в mappings: ${entriesTotal}, ` +
+      `размер: ${(bytes / 1024 / 1024).toFixed(1)} МБ.\n` +
+      `Одна фраза = один файл; внутри — все её части разными голосами.\n`,
     "utf8",
   );
 
-  console.log(`пак: ${relative(ROOT, outRoot)}`);
-  console.log(`  аудио: ${encoded} файлов, ${(bytes / 1024 / 1024).toFixed(2)} МБ`);
-  console.log(`  mappings: ${entries.length} записей`);
-  if (removed > 0) console.log(`  удалено лишних из прошлой сборки: ${removed}`);
-  if (missing.length > 0) console.log(`  пропущено (нет WAV): ${missing.length}`);
+  console.log(`пак ${lang}: ${relative(ROOT, outRoot)}`);
+  console.log(`  фраз (файлов): ${encoded} · ${(bytes / 1024 / 1024).toFixed(2)} МБ`);
+  console.log(`  записей mappings: ${entriesTotal} в ${shards.size} файлах`);
+  if (removed > 0) console.log(`  удалено лишних: ${removed}`);
+  if (incomplete.length > 0) console.log(`  неполных фраз (нет аудио): ${incomplete.length}`);
   return encoded === 0 ? 1 : 0;
 }
 
