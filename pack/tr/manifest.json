@@ -1,0 +1,14 @@
+{
+ "pack": "w40krt-voice-tr",
+ "version": "0.0.1",
+ "lang": "tr",
+ "built": "2026-12-08T16:27:00.268Z",
+ "engine": "voxcpm2",
+ "phrases": 4,
+ "bytes": 144727,
+ "audio": "Localization/",
+ "mappings": "mappings/mappings.json",
+ "hashes": {
+  "mappings/mappings.json": "sha256:47e18ce786c8e37947e318ee58cf097c500e00e74fd34a7fc2c61add71d03aa2"
+ }
+}

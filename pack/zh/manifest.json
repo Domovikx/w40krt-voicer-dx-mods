@@ -1,0 +1,14 @@
+{
+ "pack": "w40krt-voice-zh",
+ "version": "0.0.1",
+ "lang": "zh",
+ "built": "2026-12-08T16:26:59.645Z",
+ "engine": "voxcpm2",
+ "phrases": 4,
+ "bytes": 134268,
+ "audio": "Localization/",
+ "mappings": "mappings/mappings.json",
+ "hashes": {
+  "mappings/mappings.json": "sha256:99c94ce28e436ed73fb46ffd519de18bbecf8fa61442fa87897b3ad0f145f5d2"
+ }
+}

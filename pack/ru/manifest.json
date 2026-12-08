@@ -1,0 +1,14 @@
+{
+ "pack": "w40krt-voice-ru",
+ "version": "0.0.1",
+ "lang": "ru",
+ "built": "2026-12-08T16:26:56.115Z",
+ "engine": "voxcpm2",
+ "phrases": 4,
+ "bytes": 142029,
+ "audio": "Localization/",
+ "mappings": "mappings/mappings.json",
+ "hashes": {
+  "mappings/mappings.json": "sha256:d19986b0fb1bf951160630aaa9dcab58f2cb6e972217f30eac62d62cf497f102"
+ }
+}

@@ -172,6 +172,16 @@ function main(): number {
     chunks.push(`<h2>Референсы из игры — кандидаты на замену</h2>${inner}`);
   }
 
+  // 1ж. Языковой тест: одна фраза на всех локалях игры
+  const i18nRoot = join(LISTEN, "i18n");
+  const i18nCasts = dirs(i18nRoot).filter((d) => wavs(join(i18nRoot, d)).length > 0);
+  if (i18nCasts.length > 0) {
+    const inner = i18nCasts
+      .map((cast) => block(join(i18nRoot, cast), `${cast} — языковой тест`, `i18n/${cast}`))
+      .join(String.fromCharCode(10));
+    chunks.push(`<h2>Языковой тест (архитектура i18n)</h2>${inner}`);
+  }
+
   // 1е. Демо каста на его референсе (реальные реплики)
   const demoRoot = join(LISTEN, "demo");
   const demoCasts = dirs(demoRoot).filter((d) => wavs(join(demoRoot, d)).length > 0);
