@@ -113,14 +113,14 @@ export function refForGuid(
   contract: CastContract,
   guid: string,
   lang: string = "ru",
-): { path: string; sr: number; seconds: number } | undefined {
+): { path: string; sr: number; seconds: number; denoise?: boolean } | undefined {
   if (contract.poolRefs && contract.poolRefs.length > 0) {
     let hash = 0;
     for (let i = 0; i < guid.length; i += 1) {
       hash = (hash * 31 + guid.charCodeAt(i)) >>> 0;
     }
     const ref = contract.poolRefs[hash % contract.poolRefs.length];
-    return ref ? { path: ref.path, sr: ref.sr, seconds: ref.seconds } : undefined;
+    return ref ? { path: ref.path, sr: ref.sr, seconds: ref.seconds, ...(ref.denoise === undefined ? {} : { denoise: ref.denoise }) } : undefined;
   }
   const single = contract.refs?.[lang as "ru"];
   return single ? { path: single.path, sr: single.sr, seconds: single.seconds } : undefined;

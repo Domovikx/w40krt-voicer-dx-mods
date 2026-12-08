@@ -10,6 +10,9 @@
  */
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 
 import { CONTRACTS } from "./contracts.mts";
@@ -202,4 +205,110 @@ test("если реф указан — есть путь, длительност
       assert.ok(ref.sr > 0, `${id}/${lang}: нулевая частота рефа`);
     }
   }
+});
+
+test("denoise включается осознанно: только при наличии референса", () => {
+  for (const [id, contract] of Object.entries(CONTRACTS)) {
+    if (contract.denoise !== true) continue;
+    const hasRef = Object.keys(contract.refs ?? {}).length > 0 || (contract.poolRefs ?? []).length > 0;
+    assert.ok(hasRef, `${id}: denoise включён, но референса нет — чистить нечего`);
+  }
+});
+
+/** Заголовок WAV: частота и длительность без декодирования. */
+function probeWav(path: string): { sr: number; seconds: number } {
+  const buf = readFileSync(path);
+  let offset = 12;
+  let sr = 0;
+  let channels = 1;
+  let bits = 16;
+  while (offset + 8 <= buf.length) {
+    const id = buf.toString("ascii", offset, offset + 4);
+    const size = buf.readUInt32LE(offset + 4);
+    const body = offset + 8;
+    if (id === "fmt ") {
+      channels = buf.readUInt16LE(body + 2);
+      sr = buf.readUInt32LE(body + 4);
+      bits = buf.readUInt16LE(body + 14);
+    }
+    if (id === "data") {
+      const byteRate = sr * channels * (bits / 8);
+      return { sr, seconds: Math.min(size, buf.length - body) / byteRate };
+    }
+    offset = body + size + (size % 2);
+  }
+  throw new Error(`не WAV: ${path}`);
+}
+
+const REPO_ROOT = join(import.meta.dirname ?? ".", "..", "..");
+
+test("реф в контракте совпадает с файлом на диске (sha256, частота, длительность)", () => {
+  for (const [id, contract] of Object.entries(CONTRACTS)) {
+    const checks = [
+      ...Object.entries(contract.refs ?? {}).flatMap(([lang, ref]) => (ref ? [{ what: `refs.${lang}`, ref }] : [])),
+      ...(contract.poolRefs ?? []).map((ref) => ({ what: `pool.${ref.id}`, ref })),
+    ];
+    for (const { what, ref } of checks) {
+      const abs = join(REPO_ROOT, ref.path);
+      assert.ok(existsSync(abs), `${id} ${what}: файла нет — ${ref.path}`);
+      if (ref.sha256) {
+        const actual = createHash("sha256").update(readFileSync(abs)).digest("hex");
+        assert.equal(actual, ref.sha256, `${id} ${what}: sha256 не совпадает — файл подменили после заморозки`);
+      }
+      const probed = probeWav(abs);
+      assert.equal(probed.sr, ref.sr, `${id} ${what}: в контракте ${ref.sr} Гц, в файле ${probed.sr} Гц`);
+      assert.ok(
+        Math.abs(probed.seconds - ref.seconds) <= 0.15,
+        `${id} ${what}: в контракте ${ref.seconds} с, в файле ${probed.seconds.toFixed(2)} с`,
+      );
+    }
+  }
+});
+
+/**
+ * Правило длины референса: 8–15 с — за него модель слышит достаточно голоса,
+ * чтобы клон не «плавал». Короче 5 с клонировать нельзя вовсе (Кибелла была
+ * 4,26 с — на такой реф голос разваливался).
+ */
+const REF_SECONDS = { min: 8, max: 15 } as const;
+
+/**
+ * Рефы, выбранные ДО правила: не разрешение, а зафиксированный долг.
+ * Если такой реф уже в диапазоне — запись устарела, её надо убрать (тест упадёт).
+ */
+const REF_SECONDS_EXCEPTIONS: Record<string, string> = {
+  "data/casts/voices/Pasqal_Haneumann/Pasqal_Haneumann_ru.wav": "6,56 с; одобрено владельцем 2026-12-08 (3 демо на каст)",
+  "data/casts/voices/Pasqal_Haneumann/Pasqal_Haneumann_ru_npc_elder.wav": "6,08 с; альтернатива, не используется в генерации",
+  "data/casts/voices/Narrator_F/Narrator_F_ru.wav": "5,76 с; одобрено владельцем 2026-12-08 (3 демо на каст)",
+  "data/casts/voices/Psyker_NPC/Psyker_NPC_ru.wav": "5,28 с; одобрено владельцем 2026-12-08 (3 демо на каст)",
+  "data/casts/voices/Seneschal_NPC/Seneschal_NPC_ru.wav": "5,28 с; одобрено владельцем 2026-12-08 (3 демо на каст)",
+  "data/casts/voices/Generic_Female_NPC/pool/npc_f_mature_ru.wav": "5,44 с; пул одобрен 2026-12-08 (по демо на голос)",
+  "data/casts/voices/Generic_Female_NPC/pool/npc_f_young_ru.wav": "4,8 с; пул одобрен 2026-12-08 (по демо на голос)",
+  "data/casts/voices/Generic_Male_NPC/pool/npc_m_young_ru.wav": "5,6 с; пул одобрен 2026-12-08 (по демо на голос)",
+  "data/casts/voices/Generic_Male_NPC/pool/npc_m_mature_ru.wav": "5,28 с; пул одобрен 2026-12-08 (по демо на голос)",
+  "data/casts/voices/Generic_Male_NPC/pool/npc_m_elder_ru.wav": "5,92 с; пул одобрен 2026-12-08 (по демо на голос)",
+};
+
+test("длина референса 8–15 с (кроме явно учтённого долга)", () => {
+  const violations: string[] = [];
+  const seen = new Set<string>();
+  for (const [id, contract] of Object.entries(CONTRACTS)) {
+    const checks = [
+      ...Object.entries(contract.refs ?? {}).flatMap(([lang, ref]) => (ref ? [{ what: `refs.${lang}`, ref }] : [])),
+      ...Object.entries(contract.refsAlt ?? {}).flatMap(([lang, ref]) => (ref ? [{ what: `refsAlt.${lang}`, ref }] : [])),
+      ...(contract.poolRefs ?? []).map((ref) => ({ what: `pool.${ref.id}`, ref })),
+    ];
+    for (const { what, ref } of checks) {
+      const seconds = probeWav(join(REPO_ROOT, ref.path)).seconds;
+      if (seconds >= REF_SECONDS.min && seconds <= REF_SECONDS.max) continue;
+      if (Object.hasOwn(REF_SECONDS_EXCEPTIONS, ref.path)) {
+        seen.add(ref.path);
+        continue;
+      }
+      violations.push(`${id} ${what}: ${seconds.toFixed(2)} с — ${ref.path}`);
+    }
+  }
+  assert.deepEqual(violations, [], "рефы вне правила 8–15 с (или добавь их в исключения с причиной)");
+  const stale = Object.keys(REF_SECONDS_EXCEPTIONS).filter((path) => !seen.has(path));
+  assert.deepEqual(stale, [], "исключения устарели — эти рефы уже в диапазоне, убери их из списка");
 });

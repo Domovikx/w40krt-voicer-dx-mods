@@ -44,6 +44,7 @@ export const Generic_Female_NPC: CastContract = {
   poolRefs: [
     { id: "npc_f_mature", path: "data/casts/voices/Generic_Female_NPC/pool/npc_f_mature_ru.wav", sr: 48000, seconds: 5.44, sha256: "21a62ddf4b20b56fa5fe59dad1013ee3e74844b97a2f0fd436ee081f4c71ea7b" },
     { id: "npc_f_young", path: "data/casts/voices/Generic_Female_NPC/pool/npc_f_young_ru.wav", sr: 48000, seconds: 4.8, sha256: "bfa453259b825af2a7ebb9ac253d4b75dfc87d30a68d38b2feec692fa265514e" },
+    { id: "npc_f_elder", path: "data/casts/voices/Generic_Female_NPC/pool/npc_f_elder_ru.wav", sr: 48000, seconds: 10.72, sha256: "3ac6e2e9ab3d02cb393d156bc98288d0a7eb764b8e49739882d72c445a2d8c14", denoise: true },
   ],
   engine: "voxcpm2",
   params: { cfg: 2.0, steps: 10 },

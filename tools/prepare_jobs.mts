@@ -12,7 +12,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { CONTRACTS } from "../data/casts/contracts.mts";
-import { designFromProfile } from "../data/casts/design.mts";
+import { designFromProfile, refForGuid } from "../data/casts/design.mts";
 import { AUDITION_LINES } from "../data/casts/audition.mts";
 
 const ROOT = join(import.meta.dirname ?? ".", "..");
@@ -29,6 +29,10 @@ interface Job {
   readonly cfg: number;
   readonly steps: number;
   readonly outPath: string;
+  /** Референс, который клонируется (для пула — выбранный по хешу задания). */
+  readonly refPath?: string;
+  /** Чистка референса денойзером — только если каст это явно разрешил. */
+  readonly denoise: boolean;
 }
 
 function main(): number {
@@ -36,6 +40,10 @@ function main(): number {
   for (const [id, contract] of Object.entries(CONTRACTS)) {
     const design = designFromProfile(contract);
     const params = design.params;
+    const refFor = (jobId: string) => refForGuid(contract, jobId);
+    const refPath = (jobId: string): string | undefined => refFor(jobId)?.path;
+    // Приоритет: флаг конкретного голоса пула → флаг каста.
+    const denoiseFor = (jobId: string): boolean => refFor(jobId)?.denoise ?? contract.denoise === true;
 
     for (const line of AUDITION_LINES) {
       jobs.push({
@@ -48,6 +56,8 @@ function main(): number {
         cfg: params.cfg,
         steps: params.steps,
         outPath: `tmp/casting/${id}/shared__${line.id}.wav`,
+        ...(refPath(`${id}__shared__${line.id}`) ? { refPath: refPath(`${id}__shared__${line.id}`)! } : {}),
+        denoise: denoiseFor(`${id}__shared__${line.id}`),
       });
     }
 
@@ -62,6 +72,8 @@ function main(): number {
         cfg: params.cfg,
         steps: params.steps,
         outPath: `tmp/casting/${id}/own__${index + 1}.wav`,
+        ...(refPath(`${id}__own__${index + 1}`) ? { refPath: refPath(`${id}__own__${index + 1}`)! } : {}),
+        denoise: denoiseFor(`${id}__own__${index + 1}`),
       });
     });
   }
@@ -84,6 +96,10 @@ export interface CastingJob {
   readonly cfg: number;
   readonly steps: number;
   readonly outPath: string;
+  /** Референс, который клонируется (для пула — выбранный по хешу задания). */
+  readonly refPath?: string;
+  /** Чистка референса денойзером — только если каст это явно разрешил. */
+  readonly denoise: boolean;
 }
 
 export const JOBS: readonly CastingJob[] = ${JSON.stringify(jobs, null, 2)};

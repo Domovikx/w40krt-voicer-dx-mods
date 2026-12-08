@@ -43,7 +43,7 @@ export const Theodora_von_Valancius: CastContract = {
     "Перекладываешь свои методы из старой жизни в новую плоскость?",
   ],
   refs: {
-    ru: { path: "data/casts/voices/Theodora_von_Valancius/Theodora_von_Valancius_ru.wav", sr: 48000, seconds: 16, sha256: "562a2210ec984986603286b1781505589d07e6b9c11662f3791f5079ac09340b" },
+    ru: { path: "data/casts/voices/Theodora_von_Valancius/Theodora_von_Valancius_ru.wav", sr: 24000, seconds: 9.5, sha256: "e430d6f7f8eb2ed41fb4f36171c02f382537bdd33b6d7dd47c3f2b44ba3f5bab" },
   },
   engine: "voxcpm2",
   params: { cfg: 2.0, steps: 10 },

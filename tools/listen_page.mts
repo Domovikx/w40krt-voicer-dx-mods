@@ -38,6 +38,24 @@ const FROZEN = new Set(
     .filter(([, contract]) => Object.keys(contract.refs ?? {}).length > 0)
     .map(([id]) => id),
 );
+
+/**
+ * Архетипы пулов, уже замороженные (id из `poolRefs`). Их дубли на странице
+ * не нужны: слушать надо только то, что ещё ждёт решения.
+ */
+const FROZEN_POOL_VOICES = new Set(
+  Object.values(CONTRACTS).flatMap((contract) => (contract.poolRefs ?? []).map((ref) => ref.id)),
+);
+
+/** Каст одобрен целиком: есть реф или собран пул. */
+const APPROVED = new Set(
+  Object.entries(CONTRACTS)
+    .filter(([, c]) => Object.keys(c.refs ?? {}).length > 0 || (c.poolRefs ?? []).length > 0)
+    .map(([id]) => id),
+);
+
+const TOTAL = Object.keys(CONTRACTS).length;
+
 const LISTEN = join(ROOT, "tmp", "listen");
 const OUT = join(LISTEN, "all.html");
 
@@ -71,20 +89,29 @@ const dirs = (path: string): string[] =>
 const wavs = (path: string): string[] =>
   existsSync(path) ? readdirSync(path).filter((f) => f.endsWith(".wav")).sort() : [];
 
-/** Блок плееров с замерами. */
+/**
+ * Блок плееров с замерами.
+ *
+ * Если рядом с дублями лежит `final/` (после loudnorm), играем именно его:
+ * иначе на странице звучит «сырьё», а замораживается обработанный файл, и выбор
+ * делается не по тому звуку.
+ */
 function block(dir: string, title: string, prefix: string): string {
-  const files = wavs(dir);
+  const hasFinal = existsSync(join(dir, "final")) && wavs(join(dir, "final")).length > 0;
+  const src = hasFinal ? join(dir, "final") : dir;
+  const srcPrefix = hasFinal ? `${prefix}/final` : prefix;
+  const files = wavs(src);
   if (files.length === 0) return "";
-  const metrics = measure(dir);
+  const metrics = measure(src);
   const rows = files
     .map((file) => {
       const m = metrics.get(file);
       const info = m ? `F0 ${m.f0} · hf ${m.hf.toFixed(3)}` : "";
       return `<div class="row"><b>${file.replace(/\.wav$/, "")}</b><span class="meta">${info}</span>
-        <audio controls preload="none" src="${prefix}/${file}"></audio></div>`;
+        <audio controls preload="none" src="${srcPrefix}/${file}"></audio></div>`;
     })
     .join("");
-  return `<section><h3>${title} <span class="meta">${files.length} файлов</span></h3>${rows}</section>`;
+  return `<section><h3>${title} <span class="meta">${files.length} файлов${hasFinal ? " · loudnorm" : ""}</span></h3>${rows}</section>`;
 }
 
 function main(): number {
@@ -115,19 +142,49 @@ function main(): number {
     chunks.push(`<h2>Альтернативные попытки — спорные касты</h2>${inner}`);
   }
 
+  // Паскаль: решение принято и записано в контракт (`refs` + `denoise`, альтернатива
+  // в `refsAlt`) — на странице его больше не показываем. Файлы сравнения остаются
+  // в `tmp/listen/pasqal/` для истории.
+
   // 1г. Архетипы массовки (npc_m_young и т.п.)
   const npcRoot = join(LISTEN, "npc");
-  const npcVariants = dirs(npcRoot).filter((d) => wavs(join(npcRoot, d)).length > 0);
+  const npcVariants = dirs(npcRoot).filter(
+    (d) => wavs(join(npcRoot, d)).length > 0 && !FROZEN_POOL_VOICES.has(d),
+  );
   if (npcVariants.length > 0) {
     const inner = npcVariants
       .map((variant) => block(join(npcRoot, variant), variant, `npc/${variant}`))
       .join(String.fromCharCode(10));
-    chunks.push(`<h2>Архетипы массовки — 6 дублей</h2>${inner}`);
+    chunks.push(`<h2>Архетипы массовки — дубли на выбор</h2>${inner}`);
+  }
+
+  // 1д. Кандидаты в референсы, добытые из игры (правило 8–15 с)
+  const refsRoot = join(LISTEN, "refs");
+  const refTargets = dirs(refsRoot).filter((d) => wavs(join(refsRoot, d)).length > 0);
+  if (refTargets.length > 0) {
+    const titles: Record<string, string> = {
+      Kibellah: "Kibellah — кандидаты 8–15 с (из банка DX_Ask_Kibellah)",
+      Jae: "Jae Heydari — кандидаты 8–15 с (из банка DX_Ask_Jae)",
+    };
+    const inner = refTargets
+      .map((target) => block(join(refsRoot, target), titles[target] ?? target, `refs/${target}`))
+      .join(String.fromCharCode(10));
+    chunks.push(`<h2>Референсы из игры — кандидаты на замену</h2>${inner}`);
+  }
+
+  // 1е. Демо каста на его референсе (реальные реплики)
+  const demoRoot = join(LISTEN, "demo");
+  const demoCasts = dirs(demoRoot).filter((d) => wavs(join(demoRoot, d)).length > 0);
+  if (demoCasts.length > 0) {
+    const inner = demoCasts
+      .map((cast) => block(join(demoRoot, cast), `${cast.replace(/_/g, " ")} — демо на референсе`, `demo/${cast}`))
+      .join(String.fromCharCode(10));
+    chunks.push(`<h2>Демо на собственных референсах</h2>${inner}`);
   }
 
   // 1б. Пулы NPC на нативных рефах (несколько голосов на пул)
   const poolsRoot = join(LISTEN, "pools");
-  const poolCasts = dirs(poolsRoot).filter((d) => wavs(join(poolsRoot, d)).length > 0 && KNOWN.has(d) && !FROZEN.has(d));
+  const poolCasts = dirs(poolsRoot).filter((d) => wavs(join(poolsRoot, d)).length > 0 && KNOWN.has(d) && !APPROVED.has(d));
   if (poolCasts.length > 0) {
     const inner = poolCasts
       .map((cast) => block(join(poolsRoot, cast), `${cast.replace(/_/g, " ")}`, `pools/${cast}`))
@@ -153,12 +210,20 @@ function main(): number {
     const inner = variants
       .map((variant) => block(join(LISTEN, cast, variant), variant, `${cast}/${variant}`))
       .join("");
-    if (inner && !FROZEN.has(cast)) chunks.push(`<h2>${cast.replace(/_/g, " ")} — проверка реплик</h2>${inner}`);
+    if (inner && !APPROVED.has(cast)) chunks.push(`<h2>${cast.replace(/_/g, " ")} — проверка реплик</h2>${inner}`);
   }
 
   if (chunks.length === 0) {
-    console.error("нечего показывать: в tmp/listen нет файлов");
-    return 1;
+    console.log(`нечего слушать: все ${TOTAL} кастов одобрены`);
+    writeFileSync(
+      OUT,
+      `<!doctype html><html lang="ru"><meta charset="utf-8"><title>Прослушивание — всё одобрено</title>
+<h1>Всё одобрено: ${TOTAL} кастов</h1>
+<p>Слушать нечего — решения по всем голосам записаны в контракты.</p>
+</html>`,
+      "utf8",
+    );
+    return 0;
   }
 
   const html = `<!doctype html><html lang="ru"><meta charset="utf-8"><title>Прослушивание — всё в одном</title>
@@ -170,8 +235,8 @@ h3{font-size:14px;margin-top:22px;color:#c9cdd4}
 .row{display:grid;grid-template-columns:110px 170px 1fr;gap:10px;align-items:center;padding:3px 0}
 audio{width:100%}
 </style>
-<h1>На ревью: ${FROZEN.size === 0 ? "все касты" : `${24 - FROZEN.size} из 24 (одобрено ${FROZEN.size})`}</h1>
-<p class="meta">Показаны только НЕодобренные касты. Мастер 48 кГц + loudnorm −16 LUFS.</p>
+<h1>На ревью · одобрено ${APPROVED.size} из ${TOTAL} кастов</h1>
+<p class="meta">Показано только то, что ждёт решения. Мастер 48 кГц + loudnorm −16 LUFS.</p>
 ${chunks.join("\n")}
 </html>`;
 

@@ -41,8 +41,10 @@ export const Jae_Heydari: CastContract = {
     "Знаю я нескольких особ, готовых выложить немало тронов за груду этого мертвого металлолома... И еще парочку сговорчивых Эксплораторов.",
   ],
   refs: {
-    ru: { path: "data/casts/voices/Jae_Heydari/Jae_Heydari_ru.wav", sr: 24000, seconds: 7.2, sha256: "f3eab42f5f7a8a0b05db56c79b7cec67086887faeef8a87300e89c09e322b419" },
+    ru: { path: "data/casts/voices/Jae_Heydari/Jae_Heydari_ru.wav", sr: 48000, seconds: 11.37, sha256: "6952d58b8cc6f0921df883f2f01eaf85839060e61315b1af545d14c28022ca0b" },
   },
+  // Выбор владельца 2026-12-08: A/B «с/без» — с denoise звучит лучше.
+  denoise: true,
   engine: "voxcpm2",
   params: { cfg: 2.0, steps: 10 },
 };

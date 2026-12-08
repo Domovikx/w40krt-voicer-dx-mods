@@ -73,8 +73,9 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--device", default="cuda")
-    # Денойзер (штатный ZipEnhancer VoxCPM2) нужен только для ГРЯЗНЫХ референсов
-    # (записи из игры с комнатой/ревербом). Для чистых сгенерированных — выключен.
+    # Денойзер (штатный ZipEnhancer VoxCPM2) грузится в модель ОДИН раз на прогон,
+    # поэтому включаем его, если хотя бы одно задание просит чистку референса —
+    # иначе `denoise: true` в задании молча игнорируется (модель без денойзера).
     ap.add_argument("--denoise", action="store_true")
     ap.add_argument("--root", default=".")
     args = ap.parse_args()
@@ -84,15 +85,17 @@ def main() -> int:
     if args.limit:
         jobs = jobs[: args.limit]
 
+    needs_denoise = args.denoise or any(bool(job.get("denoise", False)) for job in jobs)
+
     from voxcpm import VoxCPM
 
     t0 = time.perf_counter()
     model = VoxCPM.from_pretrained(
         MODEL_DIR,
-        load_denoiser=args.denoise,
+        load_denoiser=needs_denoise,
         optimize=False,
         device=args.device,
-        local_files_only=not args.denoise,
+        local_files_only=not needs_denoise,
     )
     sr = int(getattr(model.tts_model, "sample_rate", 48000))
     print(

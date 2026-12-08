@@ -41,8 +41,10 @@ export const Kibellah: CastContract = {
     "Не тебе, Амик'Соломон, рассуждать о боли. Своей ты позволил поглотить себя и стать гневом. Моя же боль всегда — точило для духа.",
   ],
   refs: {
-    ru: { path: "data/casts/voices/Kibellah/Kibellah_ru.wav", sr: 24000, seconds: 4.26, sha256: "aa42d9884193f4ebbe4caee4e1075fbf1dff34337d27cadc0f38eb6903a301cb" },
+    ru: { path: "data/casts/voices/Kibellah/Kibellah_ru.wav", sr: 48000, seconds: 9.9, sha256: "137340cda01d3c6cbaf28a48a48a42150dafdf8de02d8d126f3c72dfd7d62a7f" },
   },
+  // Выбор владельца 2026-12-08: A/B «с/без» — с denoise звучит лучше.
+  denoise: true,
   engine: "voxcpm2",
   params: { cfg: 2.0, steps: 10 },
 };

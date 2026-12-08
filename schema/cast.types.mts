@@ -24,6 +24,12 @@ export interface TtsParams {
 export interface PoolVoiceRef extends VoiceRef {
   /** Архетип: `npc_m_young`, `npc_f_elder` и т.п. */
   readonly id: string;
+  /**
+   * Чистить ЭТОТ голос пула денойзером (перебивает `CastContract.denoise`).
+   * Нужно потому, что голоса пула выбираются по отдельности: у одного чистый
+   * реф, у другого — запись из игры с шумом.
+   */
+  readonly denoise?: boolean;
 }
 
 export interface VoiceRef {
@@ -150,6 +156,14 @@ export interface CastContract {
   readonly poolStrategy?: "guid-hash";
   readonly engine: TtsEngine;
   readonly params: TtsParams;
+  /**
+   * Чистить референс денойзером (ZipEnhancer) перед клонированием.
+   *
+   * По умолчанию ВЫКЛЮЧЕНО: сгенерированные рефы и так чистые, а денойзер
+   * срезает верх тембра (у Паскаля центроид 1611 → 1313 Гц). Включать только
+   * осознанно, по результату прослушивания A/B «с / без» (см. docs/CASTING.md).
+   */
+  readonly denoise?: boolean;
   /**
    * Замороженные референсы ПО ЯЗЫКАМ: голос проектируется из одного описания,
    * но фиксируется отдельно для каждого языка озвучки (тембр между языками

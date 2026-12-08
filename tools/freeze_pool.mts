@@ -43,27 +43,41 @@ function probe(path: string): { sr: number; seconds: number } {
 
 function main(argv: readonly string[]): number {
   const cast = argv[argv.indexOf("--cast") + 1];
-  // --voice <id>=<путь>  (id архетипа: npc_m_young и т.п.)
+  // --voice <id>=<путь>[|denoise]  (id архетипа: npc_m_young и т.п.)
+  // Суффикс `|denoise` чистит денойзером ТОЛЬКО этот голос пула.
   const takes = argv.filter((a, i) => argv[i - 1] === "--voice");
   if (!cast || takes.length === 0) {
-    console.error("использование: node tools/freeze_pool.mts --cast <Id> --voice <id>=<wav> [--voice ...]");
+    console.error("использование: node tools/freeze_pool.mts --cast <Id> --voice <id>=<wav>[|denoise] [--voice ...]");
     return 2;
   }
 
   const dir = join(VOICES, cast, "pool");
   mkdirSync(dir, { recursive: true });
 
-  const refs = takes.map((spec, index) => {
-    const [voiceId, src] = spec.split("=");
-    if (!voiceId || !src) throw new Error(`ожидалось id=путь, получено: ${spec}`);
-    if (!existsSync(src)) throw new Error(`нет файла ${src}`);
+  const refs = takes.map((spec) => {
+    // `<id>=<путь>` или `<id>=<путь>|denoise`
+    const eq = spec.indexOf("=");
+    if (eq === -1) throw new Error(`ожидалось id=путь[|denoise], получено: ${spec}`);
+    const voiceId = spec.slice(0, eq);
+    const rest = spec.slice(eq + 1);
+    const [srcPart, ...flags] = rest.split("|");
+    const src = srcPart ?? "";
+    const denoise = flags.includes("denoise");
+    if (!src || !existsSync(src)) throw new Error(`нет файла ${src}`);
     const name = `${voiceId}_ru.wav`;
     const target = join(dir, name);
     copyFileSync(src, target);
     const { sr, seconds } = probe(target);
     const sha256 = createHash("sha256").update(readFileSync(target)).digest("hex");
-    console.log(`  ✅ ${name}  ${sr} Гц · ${seconds} с  (из ${src.split(/[\\/]/).pop()})`);
-    return { path: relative(ROOT, target).replace(/\\/g, "/"), sr, seconds, sha256 };
+    console.log(`  ✅ ${name}  ${sr} Гц · ${seconds} с${denoise ? " · denoise" : ""}  (из ${src.split(/[\\/]/).pop()})`);
+    return {
+      id: voiceId,
+      path: relative(ROOT, target).replace(/\\/g, "/"),
+      sr,
+      seconds,
+      sha256,
+      denoise,
+    };
   });
 
   const contract = join(VOICES, cast, `${cast}.mts`);
@@ -73,16 +87,20 @@ function main(argv: readonly string[]): number {
     `  poolStrategy: "guid-hash",\n` +
     `  poolRefs: [\n` +
     refs
-      .map(
-        (r) =>
-          `    { path: "${r.path}", sr: ${r.sr}, seconds: ${r.seconds}, sha256: "${r.sha256}" },`,
-      )
+      .map((r) => {
+        const denoise = r.denoise ? ", denoise: true" : "";
+        return `    { id: "${r.id}", path: "${r.path}", sr: ${r.sr}, seconds: ${r.seconds}, sha256: "${r.sha256}"${denoise} },`;
+      })
       .join("\n") +
     `\n  ],\n`;
 
-  source = /  poolRefs: \[[\s\S]*?\n  \],\n/.test(source)
-    ? source.replace(/  poolRefs: \[[\s\S]*?\n  \],\n/, block)
-    : source.replace("  engine:", block + "  engine:");
+  // Пересобираем блок пула с нуля: сначала вычищаем все прошлые вхождения
+  // (иначе при повторной заморозке в контракте оставался старый массив и
+  // появлялся дубль — поймано 2026-12-08), потом вставляем один новый блок.
+  source = source.replace(/ {2}\/\/ Пул:[\s\S]*?\r?\n {2}\],\r?\n/g, "");
+  source = source.replace(/ {2}poolStrategy: "guid-hash",\r?\n/g, "");
+  source = source.replace(/ {2}poolRefs: \[[\s\S]*?\r?\n {2}\],\r?\n/g, "");
+  source = source.replace("  engine:", block + "  engine:");
   writeFileSync(contract, source, "utf8");
 
   console.log(`\n${cast}: ${refs.length} голосов в пуле, стратегия guid-hash`);
@@ -90,3 +108,5 @@ function main(argv: readonly string[]): number {
 }
 
 process.exitCode = main(process.argv.slice(2));
+
+

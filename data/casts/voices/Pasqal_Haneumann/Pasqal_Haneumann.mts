@@ -41,11 +41,13 @@ export const Pasqal_Haneumann: CastContract = {
     "Информация о том, что гимн восстановления контактной цепи является паролем для проникновения в укрытие электрожрецов, занесена в архив.",
   ],
   refs: {
-    ru: { path: "data/casts/voices/Pasqal_Haneumann/Pasqal_Haneumann_ru.wav", sr: 48000, seconds: 6.08, sha256: "ad66bb31579ea4aabdaa9cd2a1fe8528e84b69e687869cb75ddde6f909e21fed" },
+    ru: { path: "data/casts/voices/Pasqal_Haneumann/Pasqal_Haneumann_ru.wav", sr: 48000, seconds: 6.56, sha256: "62501681f51697e974e6b082f36290dedb5e8b70c56750d10ea6f111e241747c" },
   },
   refsAlt: {
-    ru: { path: "data/casts/voices/Pasqal_Haneumann/Pasqal_Haneumann_ru_old.wav", sr: 48000, seconds: 6.56, sha256: "62501681f51697e974e6b082f36290dedb5e8b70c56750d10ea6f111e241747c" },
+    ru: { path: "data/casts/voices/Pasqal_Haneumann/Pasqal_Haneumann_ru_npc_elder.wav", sr: 48000, seconds: 6.08, sha256: "ad66bb31579ea4aabdaa9cd2a1fe8528e84b69e687869cb75ddde6f909e21fed" },
   },
   engine: "voxcpm2",
   params: { cfg: 2.0, steps: 10 },
+  // Выбор владельца 2026-12-08: «с denoise» — тембр темнее и ближе.
+  denoise: true,
 };
