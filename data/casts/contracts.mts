@@ -25,7 +25,6 @@ import { Pasqal_Haneumann } from "./voices/Pasqal_Haneumann/Pasqal_Haneumann.mts
 import { Psyker_NPC } from "./voices/Psyker_NPC/Psyker_NPC.mts";
 import { Seneschal_NPC } from "./voices/Seneschal_NPC/Seneschal_NPC.mts";
 import { Sister_Argenta } from "./voices/Sister_Argenta/Sister_Argenta.mts";
-import { Smuggler } from "./voices/Smuggler/Smuggler.mts";
 import { Solomon_Antar } from "./voices/Solomon_Antar/Solomon_Antar.mts";
 import { Theodora_von_Valancius } from "./voices/Theodora_von_Valancius/Theodora_von_Valancius.mts";
 import { Trazyn } from "./voices/Trazyn/Trazyn.mts";
@@ -51,7 +50,6 @@ export const CONTRACTS: Readonly<Record<Voice, CastContract>> = {
   Psyker_NPC,
   Seneschal_NPC,
   Sister_Argenta,
-  Smuggler,
   Solomon_Antar,
   Theodora_von_Valancius,
   Trazyn,

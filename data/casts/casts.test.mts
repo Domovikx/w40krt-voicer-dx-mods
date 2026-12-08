@@ -17,7 +17,7 @@ import { SPEAKERS } from "./speakers.mts";
 import { SPEAKER_VOICE } from "./casts.mts";
 import { VOICES } from "./voices.mts";
 import { SPEAKER_GENDER } from "./genders.mts";
-import { FORBIDDEN_IN_PROMPT, designFromProfile } from "./design.mts";
+import { FORBIDDEN_IN_PROMPT, designFromProfile, refForGuid } from "./design.mts";
 import { WIKI } from "../wiki/index.mts";
 
 const voiceIds = Object.keys(VOICES).sort();
@@ -143,6 +143,25 @@ test("рассказчик есть в двух вариантах: мужско
   assert.ok(CONTRACTS.Narrator_F, "Narrator_F не скомпилировался как контракт");
 });
 
+test("у пулов массовки несколько голосов и стабильное распределение", () => {
+  const pools = ["Generic_Male_NPC", "Generic_Female_NPC"];
+  for (const id of pools) {
+    const contract = CONTRACTS[id as keyof typeof CONTRACTS];
+    const refs = contract.poolRefs ?? [];
+    assert.ok(refs.length >= 2, `${id}: нужно ≥2 голоса, найдено ${refs.length}`);
+    // один и тот же GUID всегда даёт один и тот же голос
+    const guid = "0123456789abcdef0123456789abcdef";
+    const a = refForGuid(contract, guid)?.path;
+    const b = refForGuid(contract, guid)?.path;
+    assert.equal(a, b, `${id}: голос для GUID нестабилен`);
+    // разные GUID попадают на разные голоса
+    const voices = new Set(
+      Array.from({ length: 40 }, (_, i) => refForGuid(contract, `guid-${i}`)?.path),
+    );
+    assert.ok(voices.size >= 2, `${id}: распределение схлопнулось в один голос`);
+  }
+});
+
 test("незакрытых дыр нет: draft-профилей ноль", () => {
   const drafts = Object.entries(CONTRACTS)
     .filter(([, c]) => c.profile.status === "draft")
@@ -163,7 +182,6 @@ test("pool — массовка и рассказчик: персонажа не
     "Narrator_F",
     "Psyker_NPC",
     "Seneschal_NPC",
-    "Smuggler",
   ]);
 });
 

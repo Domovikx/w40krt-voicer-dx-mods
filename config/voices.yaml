@@ -158,7 +158,6 @@ references:
     characters:
     - Generic Male NPC
     - Default NPC
-    - Smuggler
     - Psyker (NPC)
     - Psyker NPC
     - Psyker
@@ -184,4 +183,7 @@ references:
     - default_female
     - Generic Female NPC
     - NPC Female
+    # Пул контрабандистов говорит от женского лица («я умею быть благодарной»,
+    # «уверена») — проверено по репликам каталога 2026-12-07
+    - Smuggler
     - female npc

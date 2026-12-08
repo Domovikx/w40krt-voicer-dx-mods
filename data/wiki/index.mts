@@ -24,7 +24,6 @@ import { Pasqal_Haneumann } from "./Pasqal_Haneumann.mts";
 import { Psyker_NPC } from "./Psyker_NPC.mts";
 import { Seneschal_NPC } from "./Seneschal_NPC.mts";
 import { Sister_Argenta } from "./Sister_Argenta.mts";
-import { Smuggler } from "./Smuggler.mts";
 import { Solomon_Antar } from "./Solomon_Antar.mts";
 import { Theodora_von_Valancius } from "./Theodora_von_Valancius.mts";
 import { Trazyn } from "./Trazyn.mts";
@@ -50,7 +49,6 @@ export const WIKI: WikiRegistry = {
   "Psyker_NPC": Psyker_NPC,
   "Seneschal_NPC": Seneschal_NPC,
   "Sister_Argenta": Sister_Argenta,
-  "Smuggler": Smuggler,
   "Solomon_Antar": Solomon_Antar,
   "Theodora_von_Valancius": Theodora_von_Valancius,
   "Trazyn": Trazyn,

@@ -28,9 +28,12 @@ function main(): number {
   for (const [id, contract] of Object.entries(CONTRACTS)) {
     const refs = contract.refs ?? {};
     const langs = Object.keys(refs);
+    const pool = contract.poolRefs ?? [];
     const files = countFiles(join(OUT, id));
-    const state: "frozen" | "testing" | "pending" = langs.length > 0 ? "frozen" : files > 0 ? "testing" : "pending";
-    rows.push({ cast: id, state, files, ...(langs.length > 0 ? { ref: langs.join(",") } : {}) });
+    const frozen = langs.length > 0 || pool.length > 0;
+    const state: "frozen" | "testing" | "pending" = frozen ? "frozen" : files > 0 ? "testing" : "pending";
+    const label = pool.length > 0 ? `${pool.length} голосов` : langs.join(",");
+    rows.push({ cast: id, state, files, ...(frozen ? { ref: label } : {}) });
   }
 
   rows.sort((a, b) => {

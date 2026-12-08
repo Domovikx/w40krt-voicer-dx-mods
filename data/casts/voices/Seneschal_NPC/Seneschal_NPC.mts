@@ -39,6 +39,9 @@ export const Seneschal_NPC: CastContract = {
     "Собственных детей — да в полон ереси... своими руками потомков своих топит в скверне!",
     "Это тема для официального брифинга, а не обычной беседы, но я попробую ответить кратко — и, если позволите, своими словами.",
   ],
+  refs: {
+    ru: { path: "data/casts/voices/Seneschal_NPC/Seneschal_NPC_ru.wav", sr: 48000, seconds: 5.28, sha256: "3c29b211dd7a2e304470dbe15af4eec0b3b5f84aaed4a63dc0992e09dae1c5f2" },
+  },
   engine: "voxcpm2",
   params: { cfg: 2.0, steps: 10 },
 };

@@ -40,6 +40,12 @@ export const Pasqal_Haneumann: CastContract = {
     "Моя мощь — залог моих полномочий. Признай их или пожалеешь, ретивый дух!",
     "Информация о том, что гимн восстановления контактной цепи является паролем для проникновения в укрытие электрожрецов, занесена в архив.",
   ],
+  refs: {
+    ru: { path: "data/casts/voices/Pasqal_Haneumann/Pasqal_Haneumann_ru.wav", sr: 48000, seconds: 6.08, sha256: "ad66bb31579ea4aabdaa9cd2a1fe8528e84b69e687869cb75ddde6f909e21fed" },
+  },
+  refsAlt: {
+    ru: { path: "data/casts/voices/Pasqal_Haneumann/Pasqal_Haneumann_ru_old.wav", sr: 48000, seconds: 6.56, sha256: "62501681f51697e974e6b082f36290dedb5e8b70c56750d10ea6f111e241747c" },
+  },
   engine: "voxcpm2",
   params: { cfg: 2.0, steps: 10 },
 };

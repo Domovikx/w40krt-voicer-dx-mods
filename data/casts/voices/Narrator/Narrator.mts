@@ -39,6 +39,9 @@ export const Narrator: CastContract = {
     "Поздно. Толпа слишком разъярена, чтобы бояться крови. Она жаждет крови, и раненные мной экстатически вопят, прославляя страдание.",
     "Нить дрожит. Паутина натянута. Я ступаю беззвучно. Да начнется великая охота.",
   ],
+  refs: {
+    ru: { path: "data/casts/voices/Narrator/Narrator_ru.wav", sr: 48000, seconds: 8.8, sha256: "12c083bb950eedea3166a987561f1d8f3ccd1f75095721bf8fa9f27bef008c97" },
+  },
   engine: "voxcpm2",
   params: { cfg: 2.0, steps: 10 },
 };

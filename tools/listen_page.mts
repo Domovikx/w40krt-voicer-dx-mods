@@ -11,10 +11,33 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { CONTRACTS } from "../data/casts/contracts.mts";
+
 const ROOT = join(import.meta.dirname ?? ".", "..");
+
+/**
+ * Касты, у которых референс уже заморожен (одобрены владельцем) —
+ * на странице их НЕ показываем: иначе непонятно, что ещё ревьюить.
+ */
+/** Нативные рефы, которые владелец забраковал — их демо тоже не показываем. */
+const REJECTED = new Set<string>(
+  existsSync(join(ROOT, "data", "build", "native-regenerate.json"))
+    ? (JSON.parse(readFileSync(join(ROOT, "data", "build", "native-regenerate.json"), "utf8")) as { cast: string }[]).map(
+        (row) => row.cast,
+      )
+    : [],
+);
+
+const KNOWN = new Set(Object.keys(CONTRACTS));
+
+const FROZEN = new Set(
+  Object.entries(CONTRACTS)
+    .filter(([, contract]) => Object.keys(contract.refs ?? {}).length > 0)
+    .map(([id]) => id),
+);
 const LISTEN = join(ROOT, "tmp", "listen");
 const OUT = join(LISTEN, "all.html");
 
@@ -69,12 +92,57 @@ function main(): number {
 
   // 1. Нативные референсы + роль
   const nativeRoot = join(LISTEN, "native");
-  const nativeCasts = dirs(nativeRoot).filter((d) => wavs(join(nativeRoot, d)).length > 0);
+  const nativeCasts = dirs(nativeRoot).filter((d) => wavs(join(nativeRoot, d)).length > 0 && KNOWN.has(d) && !FROZEN.has(d) && !REJECTED.has(d));
   if (nativeCasts.length > 0) {
     const inner = nativeCasts
       .map((cast) => block(join(nativeRoot, cast), `${cast.replace(/_/g, " ")}`, `native/${cast}`))
       .join("\n");
     chunks.push(`<h2>Нативные референсы + роль (по 6 дублей)</h2>${inner}`);
+  }
+
+  // 1а. Альтернативные попытки для спорных кастов (alt/)
+  const altRoot = join(LISTEN, "alt");
+  const altCasts = dirs(altRoot).filter((d) => dirs(join(altRoot, d)).length > 0 && KNOWN.has(d) && !FROZEN.has(d));
+  if (altCasts.length > 0) {
+    const inner = altCasts
+      .map((cast) => {
+        const variants = dirs(join(altRoot, cast)).filter((v) => wavs(join(altRoot, cast, v)).length > 0);
+        return variants
+          .map((variant) => block(join(altRoot, cast, variant), `${cast.replace(/_/g, " ")} · ${variant}`, `alt/${cast}/${variant}`))
+          .join("");
+      })
+      .join("");
+    chunks.push(`<h2>Альтернативные попытки — спорные касты</h2>${inner}`);
+  }
+
+  // 1г. Архетипы массовки (npc_m_young и т.п.)
+  const npcRoot = join(LISTEN, "npc");
+  const npcVariants = dirs(npcRoot).filter((d) => wavs(join(npcRoot, d)).length > 0);
+  if (npcVariants.length > 0) {
+    const inner = npcVariants
+      .map((variant) => block(join(npcRoot, variant), variant, `npc/${variant}`))
+      .join(String.fromCharCode(10));
+    chunks.push(`<h2>Архетипы массовки — 6 дублей</h2>${inner}`);
+  }
+
+  // 1б. Пулы NPC на нативных рефах (несколько голосов на пул)
+  const poolsRoot = join(LISTEN, "pools");
+  const poolCasts = dirs(poolsRoot).filter((d) => wavs(join(poolsRoot, d)).length > 0 && KNOWN.has(d) && !FROZEN.has(d));
+  if (poolCasts.length > 0) {
+    const inner = poolCasts
+      .map((cast) => block(join(poolsRoot, cast), `${cast.replace(/_/g, " ")}`, `pools/${cast}`))
+      .join(String.fromCharCode(10));
+    chunks.push(`<h2>Пулы NPC — нативные рефы + роль</h2>${inner}`);
+  }
+
+  // 1в. Сгенерированные голоса (кому нативный реф не подошёл)
+  const designRoot = join(LISTEN, "design");
+  const designCasts = dirs(designRoot).filter((d) => wavs(join(designRoot, d)).length > 0 && KNOWN.has(d) && !FROZEN.has(d) && !existsSync(join(LISTEN, "alt", d)));
+  if (designCasts.length > 0) {
+    const inner = designCasts
+      .map((cast) => block(join(designRoot, cast), `${cast.replace(/_/g, " ")}`, `design/${cast}`))
+      .join(String.fromCharCode(10));
+    chunks.push(`<h2>Генерация по описанию — 6 дублей</h2>${inner}`);
   }
 
   // 2. Одобренные касты на наших референсах (реальные реплики)
@@ -85,7 +153,7 @@ function main(): number {
     const inner = variants
       .map((variant) => block(join(LISTEN, cast, variant), variant, `${cast}/${variant}`))
       .join("");
-    if (inner) chunks.push(`<h2>${cast.replace(/_/g, " ")} — проверка реплик</h2>${inner}`);
+    if (inner && !FROZEN.has(cast)) chunks.push(`<h2>${cast.replace(/_/g, " ")} — проверка реплик</h2>${inner}`);
   }
 
   if (chunks.length === 0) {
@@ -102,8 +170,8 @@ h3{font-size:14px;margin-top:22px;color:#c9cdd4}
 .row{display:grid;grid-template-columns:110px 170px 1fr;gap:10px;align-items:center;padding:3px 0}
 audio{width:100%}
 </style>
-<h1>Прослушивание — всё в одном файле</h1>
-<p class="meta">Сгенерировано: node tools/listen_page.mts. Мастер 48 кГц + loudnorm −16 LUFS.</p>
+<h1>На ревью: ${FROZEN.size === 0 ? "все касты" : `${24 - FROZEN.size} из 24 (одобрено ${FROZEN.size})`}</h1>
+<p class="meta">Показаны только НЕодобренные касты. Мастер 48 кГц + loudnorm −16 LUFS.</p>
 ${chunks.join("\n")}
 </html>`;
 

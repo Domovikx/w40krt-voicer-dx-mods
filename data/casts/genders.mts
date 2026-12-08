@@ -51,7 +51,7 @@ export const SPEAKER_GENDER: Readonly<Record<string, SpeakerGender>> = {
   "Seneschal (NPC)": "M",
   "Seneschal NPC": "M",
   "Sister Argenta": "F",
-  "Smuggler": "M",
+  "Smuggler": "F",
   "Solomon": "M",
   "Solomon Antar": "M",
   "system": "M",

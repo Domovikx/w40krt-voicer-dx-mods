@@ -32,6 +32,8 @@ interface VoicesYaml {
  */
 const DESIGNED_CASTS: Readonly<Record<string, "M" | "F">> = {
   "Narrator (F)": "F",
+  // Пул контрабандистов говорит от женского лица: «я умею быть благодарной», «уверена»
+  Smuggler: "F",
 };
 
 function collect(): Map<string, "M" | "F"> {

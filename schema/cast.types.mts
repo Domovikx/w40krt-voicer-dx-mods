@@ -20,6 +20,12 @@ export interface TtsParams {
 }
 
 /** Замороженный референс: делает голос стабильным между репликами. */
+/** Голос пула: референс + id архетипа (`npc_m_young`), чтобы назначать NPC. */
+export interface PoolVoiceRef extends VoiceRef {
+  /** Архетип: `npc_m_young`, `npc_f_elder` и т.п. */
+  readonly id: string;
+}
+
 export interface VoiceRef {
   /** Путь к WAV относительно репозитория. */
   readonly path: RelPath;
@@ -130,6 +136,18 @@ export interface CastContract {
    * Берутся из реальных реплик каталога: `node tools/audition_pick.mts`.
    */
   readonly audition: readonly string[];
+  /**
+   * Альтернативные референсы, сохранённые для сравнения (не используются
+   * в генерации). Пример: Pasqal — старый реф оставлен рядом с новым.
+   */
+  readonly refsAlt?: Partial<Record<VoiceLanguage, VoiceRef>>;
+  /**
+   * Пул массовки: НЕСКОЛЬКО голосов на один каст. Иначе 27 тыс. реплик
+   * звучат одним человеком. Распределение — по `poolStrategy`.
+   */
+  readonly poolRefs?: readonly PoolVoiceRef[];
+  /** Как выбирать голос реплики: `guid-hash` — стабильный хеш GUID. */
+  readonly poolStrategy?: "guid-hash";
   readonly engine: TtsEngine;
   readonly params: TtsParams;
   /**

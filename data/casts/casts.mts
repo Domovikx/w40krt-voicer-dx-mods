@@ -51,7 +51,10 @@ export const SPEAKER_VOICE: Readonly<Record<Speaker, Voice | null>> = {
   "Generic Female NPC": "Generic_Female_NPC",
   "Seneschal (NPC)": "Seneschal_NPC",
   "Psyker (NPC)": "Psyker_NPC",
-  Smuggler: "Smuggler",
+  // «Smuggler» — ролевой алиас Джай в именах Wwise-ивентов
+  // (Companions_Smugler_02.. → Jae Heydari). Это НЕ отдельный персонаж:
+  // 179 её фраз были разложены в отдельный файл старой маршрутизацией.
+  Smuggler: "Jae_Heydari",
 
   // без голоса: Эдельтрад появляется в чужих фразах, своего каталога нет;
   // «Хор» — фан-литания, в мод не входит (см. .gitignore)

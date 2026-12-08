@@ -39,6 +39,9 @@ export const Psyker_NPC: CastContract = {
     "Читать нити судьбы — не твоя участь, раб трупа на троне! Ступай в объятья рока, ибо так предначертано Архитектором Судеб!",
     "Простите, Лорд-капитан, шепотки мои как-то совсем распоясались — ни рожна не разобрать. Попробую их приструнить как-нибудь, а пока...",
   ],
+  refs: {
+    ru: { path: "data/casts/voices/Psyker_NPC/Psyker_NPC_ru.wav", sr: 48000, seconds: 5.28, sha256: "5c51cf7f3fe5f4e47362f0457a8a25f0e5a22ac49ebdbe3dea49cdf9c1fc4e82" },
+  },
   engine: "voxcpm2",
   params: { cfg: 2.0, steps: 10 },
 };
