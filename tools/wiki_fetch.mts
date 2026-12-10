@@ -32,6 +32,7 @@ const SITE_RT = "roguetrader.wh40k.wiki";
  * Februs (генетор-спутник из DLC), «Manipulus» — архетип техножреца.
  */
 const EXTERNAL: Readonly<Record<string, { host: string; title: string; note?: string }>> = {
+  Edelthrad: { host: SITE_RT, title: "Edelthrad_von_Valancius", note: "кузен Лорд-капитана, пролог" },
   Eogann: { host: SITE_RT, title: "Eogunn", note: "в каталоге «Eogann», в игре — Eogunn Februs" },
   Manipulus: {
     host: SITE_RT,
@@ -255,7 +256,32 @@ async function main(argv: readonly string[]): Promise<number> {
         continue;
       }
       const host = external?.host ?? SITE;
-      const { info, lead } = await fetchPage(host, title);
+      // Вики может ответить 403 (Cloudflare на roguetrader.wh40k.wiki): не падаем —
+      // собираем карточку из игры, как и при отсутствии страницы.
+      let fetched: { info: WikiInfoRow[]; lead: string } | null = null;
+      try {
+        fetched = await fetchPage(host, title);
+      } catch (error) {
+        const voice = composeVoice((await loadCast(id))?.profile ?? null, await loadCast(id));
+        const page: WikiPage = {
+          id,
+          title: name,
+          ...(voice ? { voice } : {}),
+          source: {
+            kind: "game",
+            note: `вики-страницы нет или она недоступна (${String(error).slice(0, 40)}); источник — реплики каталога`,
+          },
+          words: 0,
+          infobox: [],
+          lead: "",
+          fetchedAt,
+        };
+        writeFileSync(target, renderPage(page), "utf8");
+        pages.push({ id, present: true });
+        rows.push(`${id.padEnd(28)} вики недоступна → карточка из игры`);
+        continue;
+      }
+      const { info, lead } = fetched;
       const note = external?.note ?? SOURCE_NOTES[id];
       const voice = composeVoice((await loadCast(id))?.profile ?? null, await loadCast(id));
       const page: WikiPage = {

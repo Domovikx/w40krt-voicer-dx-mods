@@ -12,6 +12,7 @@
 export const VOICES = {
   "Abelard_Werserian": "./voices/Abelard_Werserian/Abelard_Werserian_ru.wav",
   "Cassia_Orsellio": "./voices/Cassia_Orsellio/Cassia_Orsellio_ru.wav",
+  "Edelthrad": "./voices/Edelthrad/Edelthrad_ru.wav",
   "Eogann": "./voices/Eogann/Eogann_ru.wav",
   "Generic_Female_NPC": null,
   "Generic_Male_NPC": null,

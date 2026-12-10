@@ -9,6 +9,7 @@ import type { CastContract } from "./cast.types.mts";
 import type { Voice } from "./voices.mts";
 import { Abelard_Werserian } from "./voices/Abelard_Werserian/Abelard_Werserian.mts";
 import { Cassia_Orsellio } from "./voices/Cassia_Orsellio/Cassia_Orsellio.mts";
+import { Edelthrad } from "./voices/Edelthrad/Edelthrad.mts";
 import { Eogann } from "./voices/Eogann/Eogann.mts";
 import { Generic_Female_NPC } from "./voices/Generic_Female_NPC/Generic_Female_NPC.mts";
 import { Generic_Male_NPC } from "./voices/Generic_Male_NPC/Generic_Male_NPC.mts";
@@ -34,6 +35,7 @@ import { Yrliet_Lanaeviss } from "./voices/Yrliet_Lanaeviss/Yrliet_Lanaeviss.mts
 export const CONTRACTS: Readonly<Record<Voice, CastContract>> = {
   Abelard_Werserian,
   Cassia_Orsellio,
+  Edelthrad,
   Eogann,
   Generic_Female_NPC,
   Generic_Male_NPC,

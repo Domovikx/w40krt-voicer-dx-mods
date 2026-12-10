@@ -312,3 +312,14 @@ test("длина референса 8–15 с (кроме явно учтённ�
   const stale = Object.keys(REF_SECONDS_EXCEPTIONS).filter((path) => !seen.has(path));
   assert.deepEqual(stale, [], "исключения устарели — эти рефы уже в диапазоне, убери их из списка");
 });
+
+test("у озвучиваемого каста роль обязательна", () => {
+  // Правило: без роли не генерим (чистый клон даёт «построе прочтение»).
+  // Роль — единственное обязательное описание; эмоция опциональна и живёт в каталоге.
+  for (const [id, contract] of Object.entries(CONTRACTS)) {
+    const voiced = Object.keys(contract.refs ?? {}).length > 0 || (contract.poolRefs ?? []).length > 0;
+    if (!voiced) continue;
+    const design = designFromProfile(contract);
+    assert.ok(design.en.length >= 40, `${id}: роль слишком короткая — без роли не генерим`);
+  }
+});

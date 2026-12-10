@@ -8,6 +8,7 @@
 import type { WikiRegistry } from "./wiki.types.mts";
 import { Abelard_Werserian } from "./Abelard_Werserian.mts";
 import { Cassia_Orsellio } from "./Cassia_Orsellio.mts";
+import { Edelthrad } from "./Edelthrad.mts";
 import { Eogann } from "./Eogann.mts";
 import { Generic_Female_NPC } from "./Generic_Female_NPC.mts";
 import { Generic_Male_NPC } from "./Generic_Male_NPC.mts";
@@ -33,6 +34,7 @@ import { Yrliet_Lanaeviss } from "./Yrliet_Lanaeviss.mts";
 export const WIKI: WikiRegistry = {
   "Abelard_Werserian": Abelard_Werserian,
   "Cassia_Orsellio": Cassia_Orsellio,
+  "Edelthrad": Edelthrad,
   "Eogann": Eogann,
   "Generic_Female_NPC": Generic_Female_NPC,
   "Generic_Male_NPC": Generic_Male_NPC,
