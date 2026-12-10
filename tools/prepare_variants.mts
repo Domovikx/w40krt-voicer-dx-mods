@@ -12,7 +12,7 @@
  * Второй режим нужен потому, что движок при одном и том же промпте каждый раз
  * выдаёт немного другого «актёра»: выбираем лучший дубль и замораживаем его
  * как референс каста.
- * Выход:  data/build/tts-variants.json (мост) + печать вариантов
+ * Выход:  tmp/build/tts-variants.json (мост) + печать вариантов
  */
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -22,7 +22,7 @@ import { CONTRACTS } from "../data/casts/contracts.mts";
 import { AUDITION_LINES } from "../data/casts/audition.mts";
 
 const ROOT = join(import.meta.dirname ?? ".", "..");
-const OUT = join(ROOT, "data", "build", "tts-variants.json");
+const OUT = join(ROOT, "tmp", "build", "tts-variants.json");
 
 /**
  * Шесть формулировок строятся ОТ КАСТА (пол, возраст, роль, черты), а не
@@ -143,7 +143,7 @@ function main(argv: readonly string[]): number {
         outPath: `tmp/one-voice/${castId}/${style.id}__t${t + 1}.wav`,
       })),
     );
-    mkdirSync(join(ROOT, "data", "build"), { recursive: true });
+    mkdirSync(join(ROOT, "tmp", "build"), { recursive: true });
     writeFileSync(OUT, JSON.stringify(jobs, null, 1), "utf8");
     console.log(`каст: ${contract.name}, стилей ${styles.length} × дублей ${repeat} = ${jobs.length}`);
     return 0;
@@ -175,7 +175,7 @@ function main(argv: readonly string[]): number {
       steps: contract.params.steps,
       outPath: `tmp/one-voice/${castId}/${c.id}__take${t + 1}.wav`,
     })));
-    mkdirSync(join(ROOT, "data", "build"), { recursive: true });
+    mkdirSync(join(ROOT, "tmp", "build"), { recursive: true });
     writeFileSync(OUT, JSON.stringify(jobs, null, 1), "utf8");
     console.log(`каст: ${contract.name}, заданий: ${jobs.length} (промптов ${list.length} × дублей ${repeat})`);
     return 0;
@@ -211,7 +211,7 @@ function main(argv: readonly string[]): number {
       steps: contract.params.steps,
       outPath: `tmp/one-voice/${castId}/${c.id}__neutral.wav`,
     }));
-    mkdirSync(join(ROOT, "data", "build"), { recursive: true });
+    mkdirSync(join(ROOT, "tmp", "build"), { recursive: true });
     writeFileSync(OUT, JSON.stringify(jobs, null, 1), "utf8");
     console.log(`каст: ${contract.name}`);
     for (const c of cases) console.log(`  ${c.id.padEnd(12)} ${c.label}`);
@@ -255,7 +255,7 @@ function main(argv: readonly string[]): number {
         outPath: `tmp/one-voice/${castId}/clone__own__${index + 1}.wav`,
       })),
     ].map((job) => ({ ...job, cast: castId, label: "клон" }));
-    mkdirSync(join(ROOT, "data", "build"), { recursive: true });
+    mkdirSync(join(ROOT, "tmp", "build"), { recursive: true });
     writeFileSync(OUT, JSON.stringify(jobs, null, 1), "utf8");
     console.log(`каст: ${contract.name}, референс: ${ref.path} (${ref.seconds} с)`);
     console.log(`заданий клонирования: ${jobs.length} → ${OUT}`);
@@ -288,7 +288,7 @@ function main(argv: readonly string[]): number {
       steps: contract.params.steps,
       outPath: `tmp/one-voice/${castId}/take${index + 1}.wav`,
     }));
-    mkdirSync(join(ROOT, "data", "build"), { recursive: true });
+    mkdirSync(join(ROOT, "tmp", "build"), { recursive: true });
     writeFileSync(OUT, JSON.stringify(jobs, null, 1), "utf8");
     console.log(`каст: ${contract.name}, промпт: ${winner}`);
     console.log(`дублей: ${jobs.length} → ${OUT}`);
@@ -313,7 +313,7 @@ function main(argv: readonly string[]): number {
     })),
   );
 
-  mkdirSync(join(ROOT, "data", "build"), { recursive: true });
+  mkdirSync(join(ROOT, "tmp", "build"), { recursive: true });
   writeFileSync(OUT, JSON.stringify(jobs, null, 1), "utf8");
 
   console.log(`каст: ${contract.name} (${castId})`);

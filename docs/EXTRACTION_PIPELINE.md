@@ -76,7 +76,7 @@ bbp ───────┘        │  P1 текст+флаги
 | Слой | Файл | Размер | Источник |
 | --- | --- | ---: | --- |
 | Наши решения | `data/annotations/catalog.mts` | **0,17 МБ** | разложено из старого YAML |
-| Текст реплик | `data/build/corpus.jsonl` | 17,6 МБ | разложено из старого YAML (пока) |
+| Текст реплик | `tmp/build/corpus.jsonl` | 17,6 МБ | разложено из старого YAML (пока) |
 | Спикеры | `data/casts/speakers.mts` | 4 КБ | генерится из каталога |
 | Голоса | `data/casts/voices/*.mts` | — | 23 контракта, содержимое — TODO |
 | Модель | `schema/*.types.mts` | — | типы, стражи |
@@ -95,7 +95,7 @@ w40krt-voicer-dx-mods/
       ├── ruRU.json  → text[guid]                  (streaming, serde_json)
       ├── Sound.json → voiced[guid] = event        (5 089)
       ├── bbp        → trees, role(guid), owner    (383 968 блоков)
-      └── пишет data/build/corpus.<lang>.jsonl     (артефакт, не в git)
+      └── пишет tmp/build/corpus.<lang>.jsonl     (артефакт, не в git)
                 + reports/corpus-stats.mts        (кодоген, типизировано)
 ```
 
@@ -114,10 +114,10 @@ w40krt-voicer-dx-mods/
 
 1. **Снять золото** из старого дерева (до порта): `dialog_trees.json`, `guid_map_stats.yaml`,
    срез `guid_map.json` по 1 000 GUID + sha256 всего файла.
-2. **`dxv corpus`** (Rust): разбор трёх входов → `data/build/corpus.<lang>.jsonl` + статистика.
+2. **`dxv corpus`** (Rust): разбор трёх входов → `tmp/build/corpus.<lang>.jsonl` + статистика.
 3. **Сверить** с золотом побайтово (деревья) и по числам (покрытие, спикеры, роли).
 4. **Переключить** `catalog_speakers` и будущий `dxv catalog` на `corpus` + `annotations`.
-5. **Удалить YAML** из нового репозитория; `data/build/` — в `.gitignore`.
+5. **Удалить YAML** из нового репозитория; `tmp/build/` — в `.gitignore`.
 6. Дальше — `dxv audio` (Opus), `dxv tts` (Vox), `dxv release`.
 
 Пока шаг 2 не сделан, YAML и `corpus.jsonl` живут рядом: это переходное состояние,

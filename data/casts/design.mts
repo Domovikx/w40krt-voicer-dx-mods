@@ -15,6 +15,7 @@
  */
 
 import type { CastContract, TtsParams, VoiceTraits } from "../../schema/cast.types.mts";
+import { FORBIDDEN_IN_DESCRIPTION } from "../tts.mts";
 
 const PITCH_EN: Readonly<Record<VoiceTraits["pitch"], string>> = {
   low: "low-pitched",
@@ -87,19 +88,10 @@ export function designFromProfile(contract: CastContract): Design {
 }
 
 /**
- * Слова, которые мы НЕ пускаем в промпт: проверено замерами, что они дают
- * шипение и «грязь» вместо нужного тембра.
+ * Слова, которые НЕ пускаем в описание. Список живёт в TTS-контракте
+ * (`data/tts.mts`) — здесь только реэкспорт, чтобы не держать копию.
  */
-export const FORBIDDEN_IN_PROMPT: readonly string[] = [
-  "gravelly",
-  "raspy",
-  "guttural",
-  "roaring",
-  "growl",
-  "distorted",
-  "harsh",
-  "whispery",
-];
+export const FORBIDDEN_IN_PROMPT: readonly string[] = FORBIDDEN_IN_DESCRIPTION;
 
 
 /**

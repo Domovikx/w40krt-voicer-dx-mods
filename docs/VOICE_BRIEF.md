@@ -86,7 +86,7 @@ voice: {
   origin: "Коронус, Империум",
   traits: { pitch: "low", tempo: "measured", timbre: "сухой, командный", manner: "сдержанная власть" },
   prompt: { basic, textured, presentation, en, ru },   // ВХОД движка
-  // чисел нет: измерения живут в data/build/voice-measure.mts (QA)
+  // чисел нет: измерения живут в tmp/build/voice-measure.mts (QA)
   sources: ["https://warhammer40k.fandom.com/wiki/Abelard_Werserian"],
   status: "verified",
 }

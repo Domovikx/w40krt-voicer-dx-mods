@@ -11,15 +11,15 @@
  * Отбрасываем мусор: разметку `//`, `[[…]]`, `{…}`, реплики без кириллицы,
  * слишком короткие/длинные, служебные строки.
  *
- * Запуск: node tools/audition_pick.mts > data/build/audition.json
+ * Запуск: node tools/audition_pick.mts > tmp/build/audition.json
  */
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dirname ?? ".", "..");
-const CORPUS = join(ROOT, "data", "build", "corpus.jsonl");
-const OUT = join(ROOT, "data", "build", "audition.mts");
+const CORPUS = join(ROOT, "tmp", "build", "corpus.jsonl");
+const OUT = join(ROOT, "tmp", "build", "audition.mts");
 
 interface Row {
   guid: string;
@@ -91,7 +91,7 @@ function main(): number {
     result[character] = pick(rows);
   }
 
-  mkdirSync(join(ROOT, "data", "build"), { recursive: true });
+  mkdirSync(join(ROOT, "tmp", "build"), { recursive: true });
   writeFileSync(
     OUT,
     `/**

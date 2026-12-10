@@ -7,7 +7,7 @@
  *
  * Запуск:
  *   node tools/freeze_native.mts Abelard_Werserian Cassia_Orsellio ...
- *   node tools/freeze_native.mts --all-approved     (список из data/build/native-approved.json)
+ *   node tools/freeze_native.mts --all-approved     (список из tmp/build/native-approved.json)
  */
 
 import { createHash } from "node:crypto";
@@ -77,7 +77,7 @@ function freeze(cast: string): boolean {
 function main(argv: readonly string[]): number {
   let casts = argv.filter((a) => !a.startsWith("--")) as string[];
   if (argv.includes("--all-approved")) {
-    const file = join(ROOT, "data", "build", "native-approved.json");
+    const file = join(ROOT, "tmp", "build", "native-approved.json");
     if (!existsSync(file)) {
       console.error(`нет ${file} — перечисли касты аргументами`);
       return 2;

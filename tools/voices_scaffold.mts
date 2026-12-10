@@ -40,7 +40,7 @@ function contract(id: string, head: CatalogHead): string {
  * ${displayName} — контракт голоса.
  *
  * Профиль заполняется по вики/игре: \`node tools/wiki_fetch.mts\` кладёт
- * выжимку в data/build/wiki/, оттуда берутся роль и возрастная полоса.
+ * выжимку в tmp/build/wiki/, оттуда берутся роль и возрастная полоса.
  * Описание голоса НЕ пишется строкой — оно выводится из профиля
  * (data/casts/design.mts). Рабочая точка: cfg 2.0, 10 шагов.
  */

@@ -9,3 +9,7 @@ description = "Аудио: Opus encode/decode, trim, concat, loudnorm, ауди�
 [lib]
 name = "dxv_audio"
 path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"

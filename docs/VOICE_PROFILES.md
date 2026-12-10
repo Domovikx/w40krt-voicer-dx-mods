@@ -150,8 +150,8 @@ WIKI[...]?.infobox;                // поля (возраст, принадле
 ## 6. Как пополнить профиль
 
 ```bash
-node tools/wiki_fetch.mts          # обновить кэш выжимок (data/build/wiki/)
-# открыть data/build/wiki/<Id>.md, взять роль/характер
+node tools/wiki_fetch.mts          # обновить кэш выжимок (tmp/build/wiki/)
+# открыть tmp/build/wiki/<Id>.md, взять роль/характер
 # заполнить profile в data/casts/voices/<Id>/<Id>.mts
 npm run verify                     # tsc + стражи (роль, источник, статус, запрещённые слова)
 ```

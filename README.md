@@ -22,7 +22,7 @@ schema/          МОДЕЛЬ ДАННЫХ (TS): типы, инварианты,
 data/casts/      голоса: контракты voices/<Id>/<Id>.mts, реестр, карта «спикер → голос»
 data/languages.mts  порядок языков: озвучка и интерфейс (единый источник)
 data/annotations/ наши решения (оверрайды спикеров, skip, флаги) — .mts, в git
-data/build/      текст реплик (corpus.jsonl) — артефакт сборки, не источник
+tmp/build/      текст реплик (corpus.jsonl) — артефакт сборки, не источник
 data/catalog/    СТАРЫЙ формат (YAML) — выпиливается, см. docs/DATA_MODEL.md
 crates/
   dxv-corpus/    разбор игры: ruRU.json, Sound.json, blueprints-pack.bbp → карта корпуса

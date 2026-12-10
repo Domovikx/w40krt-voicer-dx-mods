@@ -170,7 +170,7 @@
 ## 2. Готовые задания
 
 ```bash
-node tools/prepare_jobs.mts      # → data/build/tts-jobs.mts
+node tools/prepare_jobs.mts      # → tmp/build/tts-jobs.mts
 ```
 
 Каждый каст получает **8 заданий**: 4 общих + 4 своих. Всего **192 задания** на

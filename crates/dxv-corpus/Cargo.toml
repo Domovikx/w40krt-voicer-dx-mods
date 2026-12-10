@@ -9,3 +9,7 @@ description = "Разбор игры: ruRU.json, Sound.json, blueprints-pack.bbp
 [lib]
 name = "dxv_corpus"
 path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"

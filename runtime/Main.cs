@@ -844,21 +844,65 @@ namespace W40KRTAudioDirectMod
 
         private static readonly System.Text.RegularExpressions.Regex normTmpTag =
             new System.Text.RegularExpressions.Regex(@"<[^>]*>");
-        private static readonly System.Text.RegularExpressions.Regex normMarkup =
-            new System.Text.RegularExpressions.Regex(@"\{/?[a-zA-Z_]+\|[^}]*\}|\{/?[a-zA-Z_]+\}");
+        // Разметка игры: снимается НЕ целиком. `{g|Ключ}текст{/g}` — служебная ссылка
+        // (текст снаружи), а `{mf|Его|Ее}`, `{rt_mf||ка}`, `{nc|вар1|вар2}` несут в себе
+        // ПРОИЗНОСИМЫЕ слова. Раньше регулярка вырезала группу вместе с содержимым, и
+        // ключ в mappings расходился с текстом игры («Светлость … наследни»).
+        // Правило то же, что в `crates/dxv-corpus/src/lib.rs::resolve_group` и
+        // `tools/text_normalize.mts::resolveGroup` — три реализации одного контракта.
+        private static string ResolveGameGroup(string inner)
+        {
+            if (inner.StartsWith("/")) return "";     // {/g}, {/d}, {/n}
+            int bar = inner.IndexOf('|');
+            if (bar < 0) return "";                   // {n}, {name}, {i}
+            string name = inner.Substring(0, bar);
+            string args = inner.Substring(bar + 1);
+            switch (name)
+            {
+                case "mf":
+                case "rt_mf":
+                case "nc":
+                    int pipe = args.IndexOf('|');
+                    return pipe < 0 ? args : args.Substring(0, pipe);
+                default:
+                    return "";                        // {g|…}, {d|…}, {uip|…}, {bind|…}
+            }
+        }
+
+        private static string StripGameMarkup(string s)
+        {
+            if (s.IndexOf('{') < 0) return s;
+            var sb = new System.Text.StringBuilder(s.Length);
+            int pos = 0;
+            while (true)
+            {
+                int open = s.IndexOf('{', pos);
+                if (open < 0) { sb.Append(s, pos, s.Length - pos); break; }
+                sb.Append(s, pos, open - pos);
+                int close = s.IndexOf('}', open + 1);
+                if (close < 0) { sb.Append(s, open, s.Length - open); break; }
+                sb.Append(ResolveGameGroup(s.Substring(open + 1, close - open - 1)));
+                pos = close + 1;
+            }
+            return sb.ToString();
+        }
         private static readonly System.Text.RegularExpressions.Regex normOuterQuotes =
             new System.Text.RegularExpressions.Regex(@"^\s*([""\u00ab\u201c\u201e])(.*?)([\u00bb\u201d\u201c""])\s*(\.?)\s*$");
         private static readonly System.Text.RegularExpressions.Regex normWs =
             new System.Text.RegularExpressions.Regex(@"\s+");
 
+        // Префикс спикера, который игра присылает для барков: `Кунрад Войгтвир: "…"`.
+        // Снимаем ТОЛЬКО формат «Имя: "реплика"» — иначе правило режет любую фразу
+        // с двоеточием (аудит 2026-12-09: 2 670 фраз, из них 1 367 теряли ключ;
+        // в логе видно обрезанное предупреждение «…следующих симптомов: потеря…»).
         private static readonly System.Text.RegularExpressions.Regex normSpeakerPrefix =
-            new System.Text.RegularExpressions.Regex(@"^[^:]+:\s*");
+            new System.Text.RegularExpressions.Regex("^[^:\\r\\n]{1,60}:\\s*(?=[\"\u00ab\u201e\u201c])");
 
         public static string NormalizeText(string s)
         {
             if (string.IsNullOrEmpty(s)) return "";
             s = normTmpTag.Replace(s, "");       // <align="center"> etc.
-            s = normMarkup.Replace(s, "");       // {n} {/n} {g|...}{/g} {mf|a|b} {name}
+            s = StripGameMarkup(s);              // {n} {g|…}{/g} {mf|Его|Ее} {nc|a|b} {name}
             s = normSpeakerPrefix.Replace(s, "");  // Kunrad Voigtvir: "текст" -> "текст"
             s = normOuterQuotes.Replace(s, "$2$4"); // "Текст". / «Текст».
             s = normWs.Replace(s, " ").Trim();

@@ -12,8 +12,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-import { JOBS } from "../data/build/tts-jobs.mts";
-import { MEASURED } from "../data/build/voice-measure.mts";
+import { JOBS } from "../tmp/build/tts-jobs.mts";
+import { MEASURED } from "../tmp/build/voice-measure.mts";
 
 const ROOT = join(import.meta.dirname ?? ".", "..");
 const CASTING = join(ROOT, "tmp", "casting");

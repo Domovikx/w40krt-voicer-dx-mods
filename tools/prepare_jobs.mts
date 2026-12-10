@@ -5,7 +5,7 @@
  * получает N заданий на кастинг (общие фразы для A/B + свои реплики из каталога).
  *
  * Запуск: node tools/prepare_jobs.mts
- * Выход:  data/build/tts-jobs.mts (типы/чтение) + tts-jobs.json (мост в Python-шим)
+ * Выход:  tmp/build/tts-jobs.mts (типы/чтение) + tts-jobs.json (мост в Python-шим)
  */
 
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -16,7 +16,7 @@ import { designFromProfile, refForGuid } from "../data/casts/design.mts";
 import { AUDITION_LINES } from "../data/casts/audition.mts";
 
 const ROOT = join(import.meta.dirname ?? ".", "..");
-const OUT = join(ROOT, "data", "build", "tts-jobs.mts");
+const OUT = join(ROOT, "tmp", "build", "tts-jobs.mts");
 
 interface Job {
   readonly id: string;
@@ -78,7 +78,7 @@ function main(): number {
     });
   }
 
-  mkdirSync(join(ROOT, "data", "build"), { recursive: true });
+  mkdirSync(join(ROOT, "tmp", "build"), { recursive: true });
   writeFileSync(
     OUT,
     `/**
@@ -109,7 +109,7 @@ export const JOBS: readonly CastingJob[] = ${JSON.stringify(jobs, null, 2)};
 
   // JSON-мост для Python-шима (единственное место, где JSON оправдан:
   // передача данных в процесс инференса). Артефакт, в git не идёт.
-  writeFileSync(join(ROOT, "data", "build", "tts-jobs.json"), JSON.stringify(jobs, null, 1), "utf8");
+  writeFileSync(join(ROOT, "tmp", "build", "tts-jobs.json"), JSON.stringify(jobs, null, 1), "utf8");
 
   const byCast = new Map<string, number>();
   for (const job of jobs) byCast.set(job.cast, (byCast.get(job.cast) ?? 0) + 1);

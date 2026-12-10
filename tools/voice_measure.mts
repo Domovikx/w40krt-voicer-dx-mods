@@ -17,7 +17,7 @@
  * другим движком и эталоном для новых голосов НЕ является.
  *
  * Запуск: node tools/voice_measure.mts [--per-char N] [--dir <путь к папкам персонажей>]
- * Выход:  data/build/voice-measure.mts (артефакт, не в git)
+ * Выход:  tmp/build/voice-measure.mts (артефакт, не в git)
  */
 
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -28,8 +28,8 @@ const ROOT = join(import.meta.dirname ?? ".", "..");
 const DEFAULT_DIR =
   "C:/Users/Domo/AppData/LocalLow/Owlcat Games/Warhammer 40000 Rogue Trader/UnityModManager/W40KRTAudioDirectMod/Localization/ruRU";
 let OLD_MOD = DEFAULT_DIR;
-const CORPUS = join(ROOT, "data", "build", "corpus.jsonl");
-const OUT = join(ROOT, "data", "build", "voice-measure.mts");
+const CORPUS = join(ROOT, "tmp", "build", "corpus.jsonl");
+const OUT = join(ROOT, "tmp", "build", "voice-measure.mts");
 
 interface Wav {
   sr: number;
@@ -283,7 +283,7 @@ function main(argv: readonly string[]): number {
       console.log(`${file.padEnd(30)} f0=${Math.round(f0)} hf=${spec.hfRatio.toFixed(3)} центроид=${Math.round(spec.centroid)}`);
     }
     writeFileSync(
-      join(ROOT, "data", "build", "voice-measure.mts"),
+      join(ROOT, "tmp", "build", "voice-measure.mts"),
       `/** Сгенерировано: node tools/voice_measure.mts. Руками не править. */
 
 export interface VoiceMeasurement {
@@ -357,7 +357,7 @@ export const MEASURED: Readonly<Record<string, VoiceMeasurement>> = ${JSON.strin
     );
   }
 
-  mkdirSync(join(ROOT, "data", "build"), { recursive: true });
+  mkdirSync(join(ROOT, "tmp", "build"), { recursive: true });
   writeFileSync(
     OUT,
     `/**

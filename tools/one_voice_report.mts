@@ -13,7 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const ROOT = join(import.meta.dirname ?? ".", "..");
-const VARIANTS = join(ROOT, "data", "build", "tts-variants.json");
+const VARIANTS = join(ROOT, "tmp", "build", "tts-variants.json");
 const LOG = join(ROOT, "tmp", "one-voice.log");
 const OUT_DIR = join(ROOT, "tmp", "one-voice");
 const OUT = join(OUT_DIR, "index.html");
@@ -40,7 +40,7 @@ const escapeHtml = (value: string): string =>
 
 function main(): number {
   if (!existsSync(VARIANTS)) {
-    console.error("нет data/build/tts-variants.json — запусти prepare_variants");
+    console.error("нет tmp/build/tts-variants.json — запусти prepare_variants");
     return 2;
   }
   const jobs = JSON.parse(readFileSync(VARIANTS, "utf8")) as Job[];

@@ -24,8 +24,8 @@ const ROOT = join(import.meta.dirname ?? ".", "..");
  */
 /** Нативные рефы, которые владелец забраковал — их демо тоже не показываем. */
 const REJECTED = new Set<string>(
-  existsSync(join(ROOT, "data", "build", "native-regenerate.json"))
-    ? (JSON.parse(readFileSync(join(ROOT, "data", "build", "native-regenerate.json"), "utf8")) as { cast: string }[]).map(
+  existsSync(join(ROOT, "tmp", "build", "native-regenerate.json"))
+    ? (JSON.parse(readFileSync(join(ROOT, "tmp", "build", "native-regenerate.json"), "utf8")) as { cast: string }[]).map(
         (row) => row.cast,
       )
     : [],

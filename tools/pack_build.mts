@@ -12,7 +12,7 @@
  *     записей — это мегабайты JSON на каждую загрузку.
  *
  * Запуск:
- *   node tools/pack_build.mts --parts data/build/parts.ru.jsonl \
+ *   node tools/pack_build.mts --parts tmp/build/parts.ru.jsonl \
  *        --audio tmp/phrases/ru/final --lang ru
  */
 
@@ -22,7 +22,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, s
 import { basename, dirname, join, relative } from "node:path";
 
 import { AUDIO } from "../data/audio.mts";
-import { normalizeText } from "./text_normalize.mts";
+import { isUsableKey, normalizeText } from "./text_normalize.mts";
 
 const ROOT = join(import.meta.dirname ?? ".", "..");
 
@@ -33,6 +33,10 @@ interface Part {
   readonly index: number;
   readonly speaker: string;
   readonly text: string;
+  /** Текст всей фразы одной строкой (есть только на части 0). */
+  readonly phrase_text?: string;
+  /** В тексте подстановка имени игрока — по тексту такую фразу не поймать. */
+  readonly dynamic?: boolean;
   readonly mismatch?: boolean;
 }
 
@@ -111,14 +115,25 @@ function main(): number {
     // Записи: каждая часть + вся фраза, все на один файл (как в старом моде).
     const entries = shards.get(bucket) ?? [];
     const seen = new Set(entries.map((e) => e.t));
-    const texts = parts.map((p) => normalizeText(p.text)).filter(Boolean);
+    // У фраз с подстановкой имени игрока ключи не эмитим вовсе: в игре там имя,
+    // выбранное игроком, а у нас заглушка «Кэп»/«Пет» — совпасть не может.
+    const dynamic = parts.some((p) => p.dynamic);
+    const texts = dynamic ? [] : parts.map((p) => normalizeText(p.text, lang)).filter(isUsableKey);
     for (const t of texts) {
       if (seen.has(t)) continue;
       seen.add(t);
       entries.push({ t, w: rel });
     }
-    const whole = normalizeText(parts.map((p) => p.text).join(" "));
-    if (whole && !seen.has(whole)) entries.push({ t: whole, w: rel });
+
+    // Ключ целой фразы — из ЦЕЛОЙ строки локали (`phrase_text`), а не склейкой
+    // частей: `clean` снимает внешние кавычки с каждой части, а игра показывает
+    // строку целиком, и мод снимает кавычки только если они обрамляют всю строку.
+    // Склейка теряла кавычки внутри фразы → ключ не совпадал (аудит 2026-12-09).
+    const wholeRaw = parts[0]?.phrase_text;
+    const whole = wholeRaw
+      ? normalizeText(wholeRaw, lang)
+      : normalizeText(parts.map((p) => p.text).join(" "), lang);
+    if (!dynamic && isUsableKey(whole) && !seen.has(whole)) entries.push({ t: whole, w: rel });
     shards.set(bucket, entries);
   }
 
@@ -128,6 +143,14 @@ function main(): number {
   const hashes: Record<string, string> = {};
   let entriesTotal = 0;
   for (const [bucket, entries] of shards) {
+    // Пустой шард не пишем: у бакета, где все фразы динамические (например
+    // «Леди Теодора, {name}…»), ключей нет — файл с нулём записей только шумит
+    // в манифесте и в паке.
+    if (entries.length === 0) {
+      // И старый файл убираем: иначе от прошлой сборки остаётся пустой шард.
+      rmSync(join(mapsDir, `${bucket}.json`), { force: true });
+      continue;
+    }
     entries.sort((a, b) => a.w.localeCompare(b.w) || a.t.localeCompare(b.t));
     const file = join(mapsDir, `${bucket}.json`);
     writeFileSync(file, `${JSON.stringify({ version: 1, entries }, null, 1)}\n`, "utf8");
@@ -191,7 +214,8 @@ function main(): number {
 
   console.log(`пак ${lang}: ${relative(ROOT, outRoot)}`);
   console.log(`  фраз (файлов): ${encoded} · ${(bytes / 1024 / 1024).toFixed(2)} МБ`);
-  console.log(`  записей mappings: ${entriesTotal} в ${shards.size} файлах`);
+  const shardFiles = [...shards.values()].filter((entries) => entries.length > 0).length;
+  console.log(`  записей mappings: ${entriesTotal} в ${shardFiles} файлах`);
   if (removed > 0) console.log(`  удалено лишних: ${removed}`);
   if (incomplete.length > 0) console.log(`  неполных фраз (нет аудио): ${incomplete.length}`);
   return encoded === 0 ? 1 : 0;

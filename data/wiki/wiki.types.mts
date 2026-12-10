@@ -25,7 +25,7 @@ export interface WikiSource {
 /**
  * Измерения аудиофайлов — инструмент QA, а НЕ данные карточки и НЕ вход движка.
  * Считается по той озвучке, которую мы сгенерировали (после прогона), и живёт
- * в data/build/voice-measure.mts.
+ * в tmp/build/voice-measure.mts.
  */
 export interface VoiceMeasurement {
   readonly files: number;

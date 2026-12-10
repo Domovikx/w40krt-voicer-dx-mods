@@ -51,6 +51,6 @@ test("выключенные файлы существуют среди конт
 });
 
 test("корпус собран (артефакт на месте)", () => {
-  const corpus = join(import.meta.dirname ?? ".", "..", "build", "corpus.jsonl");
-  assert.ok(existsSync(corpus), "нет data/build/corpus.jsonl — запусти node tools/catalog_extract.mts");
+  const corpus = join(import.meta.dirname ?? ".", "..", "..", "tmp", "build", "corpus.jsonl");
+  assert.ok(existsSync(corpus), "нет tmp/build/corpus.jsonl — артефакт из игры, собери корпус (dxv corpus)");
 });

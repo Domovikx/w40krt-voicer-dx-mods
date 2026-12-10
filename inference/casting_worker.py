@@ -17,7 +17,7 @@ VoxCPM2 ОДИН раз и генерирует WAV по папкам. Ника�
 
 Запуск:
   C:\\tools\\voxcpm2\\.venv\\Scripts\\python.exe inference\\casting_worker.py \
-      --jobs data/build/tts-jobs.json [--limit N] [--force] [--device cuda]
+      --jobs tmp/build/tts-jobs.json [--limit N] [--force] [--device cuda]
 """
 
 from __future__ import annotations
@@ -65,6 +65,9 @@ def save_wav(path: Path, wav: np.ndarray, sr: int) -> dict:
         fh.setframerate(int(sr))
         fh.writeframes(pcm.tobytes())
     return {"sr": int(sr), "sec": round(len(pcm) / sr, 2), "bytes": path.stat().st_size}
+
+
+_legacy_warned = [False]
 
 
 def main() -> int:
@@ -116,7 +119,18 @@ def main() -> int:
             print(json.dumps({"id": job["id"], "status": "skip"}), flush=True)
             continue
         # Два режима: design (промпт в скобках) и clone (референс + стиль).
-        text = f"({job['prompt']}){job['text']}" if job.get("prompt") else job["text"]
+        # Контракт TTS (data/tts.mts): payload уже собран в TS — скобки воркер
+        # НЕ добавляет. Legacy-режим (prompt+text) оставлен с предупреждением,
+        # чтобы старые эксперименты не падали, но новые задания несут `payload`.
+        if job.get("payload"):
+            text = job["payload"]
+        elif job.get("prompt"):
+            if not _legacy_warned[0]:
+                print(json.dumps({"stage": "warn", "message": "job без payload: склейка prompt+text (legacy, собери через data/tts.mts)"}), flush=True)
+                _legacy_warned[0] = True
+            text = f"({job['prompt']}){job['text']}"
+        else:
+            text = job["text"]
         ref = root / job["refPath"] if job.get("refPath") else None
         if ref is not None and not ref.exists():
             failed += 1
