@@ -7,6 +7,8 @@
 //! Команда и описание берутся из самого крейта (`COMMAND`/`ABOUT`), а не
 //! дублируются здесь строкой — иначе описание разъедется с реализацией.
 
+mod status;
+
 use std::process::ExitCode;
 
 /// (команда, описание, крейт) — порядок задаёт порядок в `--help`.
@@ -28,10 +30,7 @@ fn usage() -> ExitCode {
     for (command, about, krate) in CRATES {
         println!("  {command:<8} {krate:<12} {about}");
     }
-    println!(
-        "  {:<8} {:<12} прогресс корпуса — единственный источник цифр",
-        "status", "dxv-cli"
-    );
+    println!("  {:<8} {:<12} {}", "status", "dxv-cli", status::ABOUT);
     println!("\nфлаги: --help, --version");
     ExitCode::SUCCESS
 }
@@ -44,6 +43,34 @@ fn main() -> ExitCode {
             println!("dxv {}", env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS
         }
+        Some("lint") => match dxv_lint::run(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("dxv lint: {e}");
+                ExitCode::from(1)
+            }
+        },
+        Some("audio") => match dxv_audio::run(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("dxv audio: {e}");
+                ExitCode::from(1)
+            }
+        },
+        Some("status") => match status::run(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("dxv status: {e}");
+                ExitCode::from(1)
+            }
+        },
+        Some("corpus") => match dxv_corpus::run(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("dxv corpus: {e}");
+                ExitCode::from(1)
+            }
+        },
         Some(cmd) if CRATES.iter().any(|(command, _, _)| *command == cmd) => {
             eprintln!("dxv {cmd}: не реализовано (этап 0 — только каркас)");
             eprintln!("план: docs/MIGRATION_RUST_FIRST.md §8");
