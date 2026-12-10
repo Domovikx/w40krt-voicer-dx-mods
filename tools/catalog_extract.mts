@@ -9,11 +9,12 @@
  *
  * Разные сущности → разные форматы и разные правила хранения:
  *   • решения → `.mts` в git (маленькие, типизированные, диффы читаемые);
- *   • текст → `data/build/corpus.jsonl` (артефакт сборки, в git НЕ идёт).
+ *   • текст → `tmp/build/corpus.jsonl` (артефакт сборки, в git НЕ идёт).
  *
  * Запуск: node tools/catalog_extract.mts [--check]
  */
 
+import type { Speaker } from "../data/casts/speakers.mts";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
@@ -21,13 +22,13 @@ import { parse as parseYaml } from "yaml";
 const ROOT = join(import.meta.dirname ?? ".", "..");
 const CATALOG = join(ROOT, "data", "catalog");
 const ANN_DIR = join(ROOT, "data", "annotations");
-const BUILD_DIR = join(ROOT, "data", "build");
+const BUILD_DIR = join(ROOT, "tmp", "build");
 const ANN_FILE = join(ANN_DIR, "catalog.mts");
 const CORPUS_FILE = join(BUILD_DIR, "corpus.jsonl");
 
 interface YamlPart {
   speaker?: string;
-  speaker_override?: string;
+  speaker_override?: Speaker;
   text_clean?: string;
 }
 interface YamlPhrase {
@@ -59,6 +60,14 @@ interface Annotations {
 }
 
 function readCatalog(): { rows: CorpusRow[]; ann: Annotations } {
+  // Каталог YAML удалён 2026-12-09 (его заменил `data/catalog/<lang>/*.mts`).
+  // Корпус теперь собирает `dxv corpus` из локалей игры; этот инструмент оставлен
+  // только как история. Если каталога нет — говорим прямо, а не пишем пустоту.
+  if (!existsSync(CATALOG) || readdirSync(CATALOG).filter((f) => f.endsWith(".yaml")).length === 0) {
+    console.error("data/catalog/*.yaml отсутствует: каталог переехал в .mts, корпус собирает dxv corpus (Rust).");
+    console.error("инструмент выведен из работы — см. docs/ARCHITECTURE_AUDIT.md");
+    process.exit(2);
+  }
   const rows: CorpusRow[] = [];
   const ann: Annotations = {
     overrides: new Map(),
@@ -130,7 +139,7 @@ function renderAnnotations(ann: Annotations): string {
  *   SKIP_VOICING      — что не озвучивать (фразы и файлы целиком);
  *   REVIEW_FLAGS      — отметки ревью (пол, причина, перегенерация).
  *
- * Текст реплик живёт отдельно: data/build/corpus.jsonl (артефакт сборки,
+ * Текст реплик живёт отдельно: tmp/build/corpus.jsonl (артефакт сборки,
  * генерируется из игры, в git не попадает).
  */
 

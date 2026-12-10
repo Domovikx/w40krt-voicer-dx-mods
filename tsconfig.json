@@ -11,9 +11,32 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "skipLibCheck": true,
-    "lib": ["es2023"],
-    "types": ["node"]
+    "lib": [
+      "es2023"
+    ],
+    "types": [
+      "node"
+    ]
   },
-  "include": ["schema/**/*.mts", "data/**/*.mts", "tools/**/*.mts", "tmp/**/*.mts"],
-  "exclude": ["node_modules", "target", "Localization", "output"]
+  "include": [
+    "schema/**/*.mts",
+    "data/**/*.mts",
+    "tools/**/*.mts",
+    "tmp/**/*.mts"
+  ],
+  "exclude": [
+    "node_modules",
+    "target",
+    "Localization",
+    "output",
+    "data/catalog/ru/**",
+    "data/catalog/en/**",
+    "data/catalog/zh/**",
+    "data/catalog/es/**",
+    "data/catalog/de/**",
+    "data/catalog/fr/**",
+    "data/catalog/ja/**",
+    "data/catalog/tr/**",
+    "data/catalog/template/**"
+  ]
 }

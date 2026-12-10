@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "schema/**/*.mts",
+    "data/catalog/template/**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}

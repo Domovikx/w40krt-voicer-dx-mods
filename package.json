@@ -13,17 +13,19 @@
     "speakers:check": "node tools/catalog_speakers.mts --check",
     "voices:scaffold": "node tools/voices_scaffold.mts",
     "emit": "node tools/emit_mts.mts",
-    "verify": "npm run typecheck && npm run speakers:check && npm run genders:check && npm test",
+    "verify": "npm run typecheck && npm run typecheck:catalog && npm run speakers:check && npm run genders:check && npm test",
     "catalog:extract": "node tools/catalog_extract.mts",
     "genders": "node tools/genders.mts",
     "genders:check": "node tools/genders.mts --check",
-    "wiki": "node tools/wiki_fetch.mts"
+    "wiki": "node tools/wiki_fetch.mts",
+    "typecheck:catalog": "tsc -p tsconfig.catalog.json --noEmit"
   },
   "dependencies": {
     "yaml": "^2.8.1"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
+    "prettier": "^3.10.2",
     "typescript": "^5.9.3"
   }
 }
