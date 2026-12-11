@@ -122,19 +122,15 @@ function main(argv: readonly string[]): number {
    * Так все части получают ОДИНАКОВУЮ громкость без клиппинга; мастер потом
    * поднимает фразу до −16 LUFS одной операцией.
    */
-  let gainTarget: number = AUDIO.loudness.i;
-  if (mode === "gain") {
-    const achievable: number[] = [];
-    for (const file of files) {
-      const lufs = measureLufs(join(inDir, file));
-      const peak = measurePeakDb(join(inDir, file));
-      if (lufs === null) continue;
-      const headroom = peak === null ? 0 : AUDIO.loudness.tp - peak;
-      achievable.push(Math.min(AUDIO.loudness.i, lufs + Math.max(0, headroom)));
-    }
-    if (achievable.length > 0) gainTarget = Math.min(...achievable);
-    console.log(`цель выравнивания частей: ${gainTarget.toFixed(1)} LUFS`);
-  }
+  /**
+   * Цель режима `gain` — нормативная громкость КАЖДОГО файла (−16 LUFS).
+   *
+   * Раньше брали «минимально достижимый уровень по всем файлам» — и одна тихая
+   * часть с высоким пиком тянула вниз ВСЕ 693 части (цель −22.3 LUFS), после
+   * чего мастеру приходилось поднимать на 6 дБ. Пики ограничивает лимитер,
+   * поэтому общий минимум не нужен (проверено 2026-12-10).
+   */
+  const gainTarget: number = AUDIO.loudness.i;
   let twoPass = 0;
   let onePass = 0;
   let failed = 0;
@@ -171,7 +167,7 @@ function main(argv: readonly string[]): number {
           "ffmpeg",
           [
             "-y", "-loglevel", "error", "-i", workSrc,
-            "-af", `volume=${delta.toFixed(2)}dB,alimiter=limit=${(10 ** (AUDIO.loudness.tp / 20)).toFixed(4)}`,
+            "-af", `volume=${delta.toFixed(2)}dB,alimiter=limit=${(10 ** (AUDIO.loudness.tp / 20)).toFixed(4)}:level=false`,
             "-ar", String(sr), "-ac", "1", "-c:a", "pcm_s16le", dst,
           ],
           { stdio: "pipe" },
