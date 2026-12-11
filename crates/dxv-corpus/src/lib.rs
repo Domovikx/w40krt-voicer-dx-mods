@@ -803,7 +803,20 @@ fn jobs(args: &[String]) -> Result<(), String> {
             let entry = &voice.pool[idx];
             (entry.path.clone(), entry.denoise)
         } else {
-            match voice.refs.get(&lang) {
+            // Реф может быть только под один язык (сейчас все рефы — английская
+            // речь актёров: клонирование кросс-языковое). Если рефа под нужный язык
+            // нет, берём базовый (`ru`) или первый по алфавиту — иначе озвучка
+            // любого второго языка упиралась бы в «без голоса».
+            let pick = voice
+                .refs
+                .get(&lang)
+                .or_else(|| voice.refs.get("ru"))
+                .or_else(|| {
+                    let mut keys: Vec<&String> = voice.refs.keys().collect();
+                    keys.sort();
+                    keys.first().and_then(|key| voice.refs.get(*key))
+                });
+            match pick {
                 Some(r) => (r.path.clone(), None),
                 None => {
                     skipped_no_voice += 1;
