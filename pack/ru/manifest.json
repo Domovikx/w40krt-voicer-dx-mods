@@ -2,16 +2,21 @@
  "pack": "w40krt-voice-ru",
  "version": "0.1.0",
  "lang": "ru",
- "built": "2026-12-08T16:53:32.363Z",
+ "built": "2026-12-10T16:28:53.584Z",
  "engine": "voxcpm2",
- "phrases": 3,
- "mappingEntries": 11,
- "bytes": 83784,
+ "phrases": 352,
+ "mappingEntries": 713,
+ "bytes": 18111408,
  "audio": "Localization/",
  "mappings": "mappings/",
- "incomplete": 0,
+ "incomplete": 35364,
  "hashes": {
-  "mappings/Abelard_Werserian.json": "sha256:f91afa87272dc551fec907a5fd838565eaa092dea19246172803dd36d4b196a2",
-  "mappings/Cassia_Orsellio.json": "sha256:3dfbc42d46b2ba58af2638e682e71c394571c46fa5dcca405c83239f722655dc"
+  "mappings/Abelard_Werserian.json": "sha256:79b39b2e22dedebd960172aee15669f3859061eca65baec2aac2dba756ac717d",
+  "mappings/Cassia_Orsellio.json": "sha256:4372230d3a3dff4dc60792ae6494881be7403c3c833649bd8c3a29b644b0a46e",
+  "mappings/Generic_Male_NPC.json": "sha256:8cf3f0254617acd41621f0ea3b44b47db83dad35f7e96ce7ce47980b4b4166e0",
+  "mappings/Idira_Tlass.json": "sha256:c2a4cbdef1c7ac83c582966aee6c2e51027a35477dab96b5e95aaccbe11738db",
+  "mappings/Kunrad_Voigtvir.json": "sha256:c44e88542d79d7efea6741727b8bdcb39dd1c5d4904f4191977dca4f001dcdb8",
+  "mappings/Sister_Argenta.json": "sha256:5461c65ddad46ce8918f083517e81a3abdb94db567241e05552354d6a8c8cb1a",
+  "mappings/Theodora_von_Valancius.json": "sha256:f330e7c0f357fd935b16202a4a9ba847d81ddc2dac8e5105400469f90261e52a"
  }
 }
