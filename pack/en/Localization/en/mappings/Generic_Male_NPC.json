@@ -1,0 +1,801 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "t": "Didn't bat an eye when that scum burst onto the deck, hmm? Not bad. I have seen many an officer who panicked at the sight of combat on the upper decks — the false sense of security offered by their position makes them that much more vulnerable to the harsh realities of warp travel.",
+   "w": "Generic_Male_NPC/032d76f9-0c09-4c7c-8052-996e664740ed.opus"
+  },
+  {
+   "t": "She looks at the vox in her hand. All you can hear is lifeless static.",
+   "w": "Generic_Male_NPC/032d76f9-0c09-4c7c-8052-996e664740ed.opus"
+  },
+  {
+   "t": "The Rogue Trader turns her eyes to you.",
+   "w": "Generic_Male_NPC/032d76f9-0c09-4c7c-8052-996e664740ed.opus"
+  },
+  {
+   "t": "The Rogue Trader turns her eyes to you. \"Didn't bat an eye when that scum burst onto the deck, hmm? Not bad. I have seen many an officer who panicked at the sight of combat on the upper decks — the false sense of security offered by their position makes them that much more vulnerable to the harsh realities of warp travel.\" She looks at the vox in her hand. All you can hear is lifeless static.",
+   "w": "Generic_Male_NPC/032d76f9-0c09-4c7c-8052-996e664740ed.opus"
+  },
+  {
+   "t": "...vox-cast frequencies disrupted. Initiating setup... Establishing connection...",
+   "w": "Generic_Male_NPC/107124fa-7890-4fbb-82dc-ebaa259733e4.opus"
+  },
+  {
+   "t": "Argenta kneels next to you, and for the first time you see her eyes radiate pure, unclouded joy.",
+   "w": "Generic_Male_NPC/125ac37d-8b1e-4489-bf7f-ff3fefdb54a2.opus"
+  },
+  {
+   "t": "Praise the Emperor!",
+   "w": "Generic_Male_NPC/125ac37d-8b1e-4489-bf7f-ff3fefdb54a2.opus"
+  },
+  {
+   "t": "Praise the Emperor!\" Argenta kneels next to you, and for the first time you see her eyes radiate pure, unclouded joy. \"We passed through the flames! Oh, how can this be anything but a portent? For so it is said that the Emperor will bless the worthiest and most steadfast in their faith!",
+   "w": "Generic_Male_NPC/125ac37d-8b1e-4489-bf7f-ff3fefdb54a2.opus"
+  },
+  {
+   "t": "We passed through the flames! Oh, how can this be anything but a portent? For so it is said that the Emperor will bless the worthiest and most steadfast in their faith!",
+   "w": "Generic_Male_NPC/125ac37d-8b1e-4489-bf7f-ff3fefdb54a2.opus"
+  },
+  {
+   "t": "It matters not. Your footfalls are an echo of the sand pouring between the scales. Your hopes and faith are my mockery.",
+   "w": "Generic_Male_NPC/13b71db8-ba22-4067-8687-82a76fa0ca47.opus"
+  },
+  {
+   "t": "Mortal. Who are you to oppose the very flows of fate?",
+   "w": "Generic_Male_NPC/13b71db8-ba22-4067-8687-82a76fa0ca47.opus"
+  },
+  {
+   "t": "Mortal. Who are you to oppose the very flows of fate?\" The vision lowers its head, its harrowing gaze boring into you. For but a moment, something changes in Theodora's expression. It almost looks like a shadow of... fear? \"It matters not. Your footfalls are an echo of the sand pouring between the scales. Your hopes and faith are my mockery.",
+   "w": "Generic_Male_NPC/13b71db8-ba22-4067-8687-82a76fa0ca47.opus"
+  },
+  {
+   "t": "The vision lowers its head, its harrowing gaze boring into you. For but a moment, something changes in Theodora's expression. It almost looks like a shadow of... fear?",
+   "w": "Generic_Male_NPC/13b71db8-ba22-4067-8687-82a76fa0ca47.opus"
+  },
+  {
+   "t": "\"We are out of time!\" Edelthrad bites his knuckle, desperately thinking. You see a wave ripple across the whites of Edelthrad's eyes, and they begin to turn a sickly yellow.",
+   "w": "Generic_Male_NPC/14a7692b-2fc4-4116-a9ac-f4a9b264d933.opus"
+  },
+  {
+   "t": "Edelthrad bites his knuckle, desperately thinking. You see a wave ripple across the whites of Edelthrad's eyes, and they begin to turn a sickly yellow.",
+   "w": "Generic_Male_NPC/14a7692b-2fc4-4116-a9ac-f4a9b264d933.opus"
+  },
+  {
+   "t": "We are out of time!",
+   "w": "Generic_Male_NPC/14a7692b-2fc4-4116-a9ac-f4a9b264d933.opus"
+  },
+  {
+   "t": "Words worthy of a righteous soul!",
+   "w": "Generic_Male_NPC/16960dd9-5905-442b-bd28-4c1682740faa.opus"
+  },
+  {
+   "t": "Save the lofty words for later, will you? The Navigator's ready to take the ship out of the warp if he gets some help from the bridge!",
+   "w": "Generic_Male_NPC/16ab3ae1-35c8-4fac-b4c5-87972c81839c.opus"
+  },
+  {
+   "t": "Ravor does not look away. He is giving you a hard stare, his white brows furrowed.",
+   "w": "Generic_Male_NPC/19ace1c5-6572-4115-ba15-89824c314309.opus"
+  },
+  {
+   "t": "Ravor does not look away. He is giving you a hard stare, his white brows furrowed. \"Seneschal... Will you tell us now? Who is that? Where's the Lord Captain?\"",
+   "w": "Generic_Male_NPC/19ace1c5-6572-4115-ba15-89824c314309.opus"
+  },
+  {
+   "t": "Seneschal... Will you tell us now? Who is that? Where's the Lord Captain?",
+   "w": "Generic_Male_NPC/19ace1c5-6572-4115-ba15-89824c314309.opus"
+  },
+  {
+   "t": "Request accepted. Initiating defence protocol.",
+   "w": "Generic_Male_NPC/1ae93bb8-36de-45a5-bfda-93bf071d38a1.opus"
+  },
+  {
+   "t": "The image is scattered by invisible sorcerous winds — and you see Idira, her eyes aglow with the same sinister flame.",
+   "w": "Generic_Male_NPC/1de0b6ff-9c01-4f7b-9df4-a6ddaf1a77bb.opus"
+  },
+  {
+   "t": "The image is scattered by invisible sorcerous winds — and you see Idira, her eyes aglow with the same sinister flame. \"Your image is woven into the tapestry of things to come. I am the will of the Weaver of Destinies, and today, I will weave a new thread of elusive possibilities and fickle chances. The thread that will lead you out of the maw of irreversibility. The thread that will help you find the keys to salvation. The thread that will guide you and the weapon of our return to me.\"",
+   "w": "Generic_Male_NPC/1de0b6ff-9c01-4f7b-9df4-a6ddaf1a77bb.opus"
+  },
+  {
+   "t": "Your image is woven into the tapestry of things to come. I am the will of the Weaver of Destinies, and today, I will weave a new thread of elusive possibilities and fickle chances. The thread that will lead you out of the maw of irreversibility. The thread that will help you find the keys to salvation. The thread that will guide you and the weapon of our return to me.",
+   "w": "Generic_Male_NPC/1de0b6ff-9c01-4f7b-9df4-a6ddaf1a77bb.opus"
+  },
+  {
+   "t": "Edelthrad winces, which only makes his grimace worse.",
+   "w": "Generic_Male_NPC/1f20bb7d-7b31-4bbd-b8bf-7037377a5bf4.opus"
+  },
+  {
+   "t": "Edelthrad winces, which only makes his grimace worse. \"I am still standing. And I have enough strength in me for one more fight. All that truly concerns me is this: where is the Lord Captain?\"",
+   "w": "Generic_Male_NPC/1f20bb7d-7b31-4bbd-b8bf-7037377a5bf4.opus"
+  },
+  {
+   "t": "I am still standing. And I have enough strength in me for one more fight. All that truly concerns me is this: where is the Lord Captain?",
+   "w": "Generic_Male_NPC/1f20bb7d-7b31-4bbd-b8bf-7037377a5bf4.opus"
+  },
+  {
+   "t": "The casters are not working. Or have been sabotaged. Either the warp is toying with us or someone went to great lengths to cut the ship's communications. I will need a direct channel to the Enginseer Prime before I can get a sense of what we are up against. Whatever it may be, keep your weapons at the ready. I imagine it will be some time before we no longer need them.",
+   "w": "Generic_Male_NPC/218468d2-0b13-42bb-98f4-158fb6b1a409.opus"
+  },
+  {
+   "t": "Theodora clicks her vox a few times.",
+   "w": "Generic_Male_NPC/218468d2-0b13-42bb-98f4-158fb6b1a409.opus"
+  },
+  {
+   "t": "Theodora clicks her vox a few times. \"The casters are not working. Or have been sabotaged. Either the warp is toying with us or someone went to great lengths to cut the ship's communications. I will need a direct channel to the Enginseer Prime before I can get a sense of what we are up against. Whatever it may be, keep your weapons at the ready. I imagine it will be some time before we no longer need them.\"",
+   "w": "Generic_Male_NPC/218468d2-0b13-42bb-98f4-158fb6b1a409.opus"
+  },
+  {
+   "t": "Edelthrad scoffs.",
+   "w": "Generic_Male_NPC/2548b94f-14b4-4685-a84d-7478cfd913b1.opus"
+  },
+  {
+   "t": "Edelthrad scoffs. \"I doubt you can afford that luxury, but I thank you for your forthrightness — now I know I not to rely on you in the battles ahead.\"",
+   "w": "Generic_Male_NPC/2548b94f-14b4-4685-a84d-7478cfd913b1.opus"
+  },
+  {
+   "t": "I doubt you can afford that luxury, but I thank you for your forthrightness — now I know I not to rely on you in the battles ahead.",
+   "w": "Generic_Male_NPC/2548b94f-14b4-4685-a84d-7478cfd913b1.opus"
+  },
+  {
+   "t": "\"The wounds are merely a sign of a trial laudably passed. It is something to be proud of, the same as decorations or badges of honour.\" Argenta herself sounds proud, even fervid.",
+   "w": "Generic_Male_NPC/27882352-332a-4aee-b957-40ce227773e6.opus"
+  },
+  {
+   "t": "Argenta herself sounds proud, even fervid.",
+   "w": "Generic_Male_NPC/27882352-332a-4aee-b957-40ce227773e6.opus"
+  },
+  {
+   "t": "The wounds are merely a sign of a trial laudably passed. It is something to be proud of, the same as decorations or badges of honour.",
+   "w": "Generic_Male_NPC/27882352-332a-4aee-b957-40ce227773e6.opus"
+  },
+  {
+   "t": "A reasonable approach. Take your escort with you — you may be waylaid. Once you have found the Lord Captain, you must beg her to go to the bridge and lead the counter-attack. The Rogue Trader's appearance is sure to fill the defenders' hearts with hope, however frightened or exhausted they may be.",
+   "w": "Generic_Male_NPC/27a2c209-8c1e-4da8-8549-4c4065725f05.opus"
+  },
+  {
+   "t": "Edelthrad nods.",
+   "w": "Generic_Male_NPC/27a2c209-8c1e-4da8-8549-4c4065725f05.opus"
+  },
+  {
+   "t": "Edelthrad nods. \"A reasonable approach. Take your escort with you — you may be waylaid. Once you have found the Lord Captain, you must beg her to go to the bridge and lead the counter-attack. The Rogue Trader's appearance is sure to fill the defenders' hearts with hope, however frightened or exhausted they may be.\"",
+   "w": "Generic_Male_NPC/27a2c209-8c1e-4da8-8549-4c4065725f05.opus"
+  },
+  {
+   "t": "It was at this very elevator, Master Edelthrad. The Lord Captain, accompanied by the Arch-Militant, headed to her chambers to retrieve an item of particular import. After that, all we heard from her were vox-broadcasts.",
+   "w": "Generic_Male_NPC/27db0291-3656-4741-8dc1-1307e89a9923.opus"
+  },
+  {
+   "t": "No, the tumults of the rabble are always contained within their own territory. This is too well organised. It is spreading too rapidly...",
+   "w": "Generic_Male_NPC/2a4eed4f-ebd2-43cb-a31f-75648f12a64c.opus"
+  },
+  {
+   "t": "Sporadic riots on the lower decks never reach these compartments!",
+   "w": "Generic_Male_NPC/2a4eed4f-ebd2-43cb-a31f-75648f12a64c.opus"
+  },
+  {
+   "t": "Sporadic riots on the lower decks never reach these compartments!\" Theodora's anger causes the Seneschal to shrink slightly. \"No, the tumults of the rabble are always contained within their own territory. This is too well organised. It is spreading too rapidly...",
+   "w": "Generic_Male_NPC/2a4eed4f-ebd2-43cb-a31f-75648f12a64c.opus"
+  },
+  {
+   "t": "Theodora's anger causes the Seneschal to shrink slightly.",
+   "w": "Generic_Male_NPC/2a4eed4f-ebd2-43cb-a31f-75648f12a64c.opus"
+  },
+  {
+   "t": "...mobile unit of the Warrant Sentinel designed as a personal escort of the child of the house and a means of communicating with the Rogue Trader's subjects. Mobile unit standing by.",
+   "w": "Generic_Male_NPC/2c20fb71-fb44-404d-9743-d06fff3cfae6.opus"
+  },
+  {
+   "t": "I have gathered everyone who answered the vox-call and was able to hold a weapon... yet I do not see the Lord Captain or her Arch-Militant in our midst. We are still receiving messages in her voice, but she is not responding to direct requests. I last saw Lady Theodora on the observation platform — when did you and she part ways?",
+   "w": "Generic_Male_NPC/2cd3326c-e9cf-41ab-a911-917057233dce.opus"
+  },
+  {
+   "t": "The aspirant vowed to return with a trophy — a relic that could serve the Edge of Daybreak. That fate was assured and the steps chosen. And yet... you broke the unbreakable when you took the aspirant's place. I see you — on the day when the final dawn rises over the iron world. I see you by my side on that day, the day of my resurrection.",
+   "w": "Generic_Male_NPC/30261dbe-ff01-46cc-b897-9f391a0f78d6.opus"
+  },
+  {
+   "t": "Your head begins to spin and viscous drops slither down your cheeks. You blink — and you are no longer looking at Theodora. It is the traitor Voigtvir, just as fluid and ephemeral as the previous apparition. The same terrifying voice seethes from his lips.",
+   "w": "Generic_Male_NPC/30261dbe-ff01-46cc-b897-9f391a0f78d6.opus"
+  },
+  {
+   "t": "Your head begins to spin and viscous drops slither down your cheeks. You blink — and you are no longer looking at Theodora. It is the traitor Voigtvir, just as fluid and ephemeral as the previous apparition. The same terrifying voice seethes from his lips. \"The aspirant vowed to return with a trophy — a relic that could serve the Edge of Daybreak. That fate was assured and the steps chosen. And yet... you broke the unbreakable when you took the aspirant's place. I see you — on the day when the final dawn rises over the iron world. I see you by my side on that day, the day of my resurrection.\"",
+   "w": "Generic_Male_NPC/30261dbe-ff01-46cc-b897-9f391a0f78d6.opus"
+  },
+  {
+   "t": "After waiting out the first wave of shocked cries, Abelard glances at you and continues,",
+   "w": "Generic_Male_NPC/39d85534-2bc3-4e82-bed0-c83e3a8ed847.opus"
+  },
+  {
+   "t": "After waiting out the first wave of shocked cries, Abelard glances at you and continues, \"By right of blood succession and with the absence of other kin who could challenge this decision...\"",
+   "w": "Generic_Male_NPC/39d85534-2bc3-4e82-bed0-c83e3a8ed847.opus"
+  },
+  {
+   "t": "By right of blood succession and with the absence of other kin who could challenge this decision...",
+   "w": "Generic_Male_NPC/39d85534-2bc3-4e82-bed0-c83e3a8ed847.opus"
+  },
+  {
+   "t": "Abelard nods absent-mindedly.",
+   "w": "Generic_Male_NPC/3a95cb24-9072-484c-a1ae-ae2671204240.opus"
+  },
+  {
+   "t": "Abelard nods absent-mindedly. \"The Navigator gave his life battling the storm that nearly claimed the von Valancius flagship. We will honour his memory along with that of all who died this day.\"",
+   "w": "Generic_Male_NPC/3a95cb24-9072-484c-a1ae-ae2671204240.opus"
+  },
+  {
+   "t": "The Navigator gave his life battling the storm that nearly claimed the von Valancius flagship. We will honour his memory along with that of all who died this day.",
+   "w": "Generic_Male_NPC/3a95cb24-9072-484c-a1ae-ae2671204240.opus"
+  },
+  {
+   "t": "...distance from the current location to the nearest arsenal. Initiating situational calculations...",
+   "w": "Generic_Male_NPC/40126079-351a-4b32-9fa8-1695f857d325.opus"
+  },
+  {
+   "t": "\"...distance from the current location to the nearest arsenal. Initiating situational calculations...\" The servo-skull goes silent, its relays clicking. Second after second passes, and you realise that the servo-skull will not answer you.",
+   "w": "Generic_Male_NPC/40126079-351a-4b32-9fa8-1695f857d325.opus"
+  },
+  {
+   "t": "The servo-skull goes silent, its relays clicking. Second after second passes, and you realise that the servo-skull will not answer you.",
+   "w": "Generic_Male_NPC/40126079-351a-4b32-9fa8-1695f857d325.opus"
+  },
+  {
+   "t": "...communication protocols breached, signal latency assessment unavailable. Unable to establish two-way connection.",
+   "w": "Generic_Male_NPC/4113c1e0-5f62-4e20-906d-d4b625862924.opus"
+  },
+  {
+   "t": "I have blocked all passages between the upper and lower sectors of the residential decks. If this is a deliberate attack, it should stop the culprits from... advancing their plan.",
+   "w": "Generic_Male_NPC/4140f941-eca2-42e7-8b15-e6a91b517b79.opus"
+  },
+  {
+   "t": "What suspiciously poor timing for such an accident. Servitors malfunction on the officers' deck at exactly the same moment when the Rogue Trader and her heirs are gathered here.",
+   "w": "Generic_Male_NPC/4140f941-eca2-42e7-8b15-e6a91b517b79.opus"
+  },
+  {
+   "t": "What suspiciously poor timing for such an accident. Servitors malfunction on the officers' deck at exactly the same moment when the Rogue Trader and her heirs are gathered here.\" Without taking his eyes off the bodies on the floor, Voigtvir removes the vox-caster from his belt and speaks a few quick orders into the device. Then he turns to you. \"I have blocked all passages between the upper and lower sectors of the residential decks. If this is a deliberate attack, it should stop the culprits from... advancing their plan.",
+   "w": "Generic_Male_NPC/4140f941-eca2-42e7-8b15-e6a91b517b79.opus"
+  },
+  {
+   "t": "Without taking his eyes off the bodies on the floor, Voigtvir removes the vox-caster from his belt and speaks a few quick orders into the device. Then he turns to you.",
+   "w": "Generic_Male_NPC/4140f941-eca2-42e7-8b15-e6a91b517b79.opus"
+  },
+  {
+   "t": "Edelthrad holds up his hand in a placating gesture.",
+   "w": "Generic_Male_NPC/44fa1078-c11b-435a-84ba-e21f7303f494.opus"
+  },
+  {
+   "t": "Edelthrad holds up his hand in a placating gesture. \"Pray, forgive my insistence. I shall not be the one to doubt the faith of he who has passed a trial by fire.\"",
+   "w": "Generic_Male_NPC/44fa1078-c11b-435a-84ba-e21f7303f494.opus"
+  },
+  {
+   "t": "Pray, forgive my insistence. I shall not be the one to doubt the faith of he who has passed a trial by fire.",
+   "w": "Generic_Male_NPC/44fa1078-c11b-435a-84ba-e21f7303f494.opus"
+  },
+  {
+   "t": "No! That can't be! Not now! I still haven't...",
+   "w": "Generic_Male_NPC/45e70f48-5b98-4e51-9ce6-7a0148188d26.opus"
+  },
+  {
+   "t": "Voigtvir stares at you in seemingly genuine bewilderment.",
+   "w": "Generic_Male_NPC/45e70f48-5b98-4e51-9ce6-7a0148188d26.opus"
+  },
+  {
+   "t": "What? Theodora is... dead?",
+   "w": "Generic_Male_NPC/45e70f48-5b98-4e51-9ce6-7a0148188d26.opus"
+  },
+  {
+   "t": "What? Theodora is... dead?\" Voigtvir stares at you in seemingly genuine bewilderment. \"No! That can't be! Not now! I still haven't...",
+   "w": "Generic_Male_NPC/45e70f48-5b98-4e51-9ce6-7a0148188d26.opus"
+  },
+  {
+   "t": "Be that as it may, your wounds are highly worrying.",
+   "w": "Generic_Male_NPC/48349fde-3248-4885-b6cb-4c2020676443.opus"
+  },
+  {
+   "t": "Edelthrad examines you once more.",
+   "w": "Generic_Male_NPC/48349fde-3248-4885-b6cb-4c2020676443.opus"
+  },
+  {
+   "t": "Nothing good ever comes of such rashness... yet it appears that the Emperor favours you.",
+   "w": "Generic_Male_NPC/48349fde-3248-4885-b6cb-4c2020676443.opus"
+  },
+  {
+   "t": "Nothing good ever comes of such rashness... yet it appears that the Emperor favours you.\" Edelthrad examines you once more. \"Be that as it may, your wounds are highly worrying.",
+   "w": "Generic_Male_NPC/48349fde-3248-4885-b6cb-4c2020676443.opus"
+  },
+  {
+   "t": "Who are you to oppose destiny itself for the sake of lives that are not your own? So many threads stretch between you and other creatures of your world — pitiful, worthless links, ready to shatter at the slightest touch. A muddled, erratic, pointless tangle.",
+   "w": "Generic_Male_NPC/4f9231c5-3fdd-4803-bd03-4e87fb58d02f.opus"
+  },
+  {
+   "t": "...temporary obnubilation following acute stress. Mobile unit of the Warrant Sentinel standing by.",
+   "w": "Generic_Male_NPC/5354580b-ec0a-4e03-8073-73198ef1a07e.opus"
+  },
+  {
+   "t": "Accursed traitor! A time will come when you will bleed for Her Ladyship Theodora's murder! Remember my words, for they are the vow of he who marches toward his death!",
+   "w": "Generic_Male_NPC/57354e67-be94-4625-9003-aee1aed82c23.opus"
+  },
+  {
+   "t": "Ravor! Master Helmsman! Systems status report!",
+   "w": "Generic_Male_NPC/579bb3b9-2359-44c5-8c34-b79132946896.opus"
+  },
+  {
+   "t": "Did you stand in the path of another's destiny only to steal it? You accepted the call of the Primordial Truth — and claimed that fate as your own. So be it. I wove the threads of destiny and held out my hand to you when the flame arose in your path. You took it and, in doing so, sealed your fate. In the future... in the future, you will repay me for this boon in full.",
+   "w": "Generic_Male_NPC/58c5bc71-03cf-4b18-a2a4-0cc16e9d2cb5.opus"
+  },
+  {
+   "t": "Lead them, mortal. Guide them, persuade them, force them to walk your path. You will need followers, for destiny is preordained.",
+   "w": "Generic_Male_NPC/5c76b4b2-2db5-43ce-9a31-c564e15819ac.opus"
+  },
+  {
+   "t": "Theodora lets out a long screech — a shrill, overwhelming sound that can only be interpreted as laughter.",
+   "w": "Generic_Male_NPC/5c76b4b2-2db5-43ce-9a31-c564e15819ac.opus"
+  },
+  {
+   "t": "Theodora lets out a long screech — a shrill, overwhelming sound that can only be interpreted as laughter. \"Lead them, mortal. Guide them, persuade them, force them to walk your path. You will need followers, for destiny is preordained.\"",
+   "w": "Generic_Male_NPC/5c76b4b2-2db5-43ce-9a31-c564e15819ac.opus"
+  },
+  {
+   "t": "By the Emperor, it's the Seneschal! Living and breathing!",
+   "w": "Generic_Male_NPC/603ff722-64d8-44b0-9a34-a4606d377284.opus"
+  },
+  {
+   "t": "By the Emperor, it's the Seneschal! Living and breathing!\" The white-haired man with sickly-pale skin salutes you. \"Well, there's a tricky question — the whole place is so overgrown with foul wickedry we'll be scrubbing it off the vid-screens for Throne knows how long...",
+   "w": "Generic_Male_NPC/603ff722-64d8-44b0-9a34-a4606d377284.opus"
+  },
+  {
+   "t": "The white-haired man with sickly-pale skin salutes you.",
+   "w": "Generic_Male_NPC/603ff722-64d8-44b0-9a34-a4606d377284.opus"
+  },
+  {
+   "t": "Well, there's a tricky question — the whole place is so overgrown with foul wickedry we'll be scrubbing it off the vid-screens for Throne knows how long...",
+   "w": "Generic_Male_NPC/603ff722-64d8-44b0-9a34-a4606d377284.opus"
+  },
+  {
+   "t": "Argenta grips her weapon.",
+   "w": "Generic_Male_NPC/6471bc28-0b21-4d08-80bb-646c178e4447.opus"
+  },
+  {
+   "t": "Or they could be fighting on the bridge as we speak.",
+   "w": "Generic_Male_NPC/6471bc28-0b21-4d08-80bb-646c178e4447.opus"
+  },
+  {
+   "t": "Or they could be fighting on the bridge as we speak.\" Argenta grips her weapon. \"Without us!",
+   "w": "Generic_Male_NPC/6471bc28-0b21-4d08-80bb-646c178e4447.opus"
+  },
+  {
+   "t": "Without us!",
+   "w": "Generic_Male_NPC/6471bc28-0b21-4d08-80bb-646c178e4447.opus"
+  },
+  {
+   "t": "In place of the mechanical screeching, the servo-skull's vox projects the voice of Theodora von Valancius — distorted and ridden with static yet still recognisable beyond a doubt.",
+   "w": "Generic_Male_NPC/64f05955-3b79-4022-b5ce-58d1fc990cdd.opus"
+  },
+  {
+   "t": "In place of the mechanical screeching, the servo-skull's vox projects the voice of Theodora von Valancius — distorted and ridden with static yet still recognisable beyond a doubt. \"Vox Master, restore communication with the Navigator's Sanctum! I am trying to contact the bridge. If anyone can hear me on this frequency, regroup all available forces and head to the upper decks at once! I repeat: regroup all available forces and head—\"",
+   "w": "Generic_Male_NPC/64f05955-3b79-4022-b5ce-58d1fc990cdd.opus"
+  },
+  {
+   "t": "Vox Master, restore communication with the Navigator's Sanctum! I am trying to contact the bridge. If anyone can hear me on this frequency, regroup all available forces and head to the upper decks at once! I repeat: regroup all available forces and head—",
+   "w": "Generic_Male_NPC/64f05955-3b79-4022-b5ce-58d1fc990cdd.opus"
+  },
+  {
+   "t": "Abelard frowns.",
+   "w": "Generic_Male_NPC/6639a730-c634-48f4-9717-0bfcb8d8c07b.opus"
+  },
+  {
+   "t": "You nearly got us all killed...",
+   "w": "Generic_Male_NPC/6639a730-c634-48f4-9717-0bfcb8d8c07b.opus"
+  },
+  {
+   "t": "Your attempts at humour are inappropriate.",
+   "w": "Generic_Male_NPC/6639a730-c634-48f4-9717-0bfcb8d8c07b.opus"
+  },
+  {
+   "t": "Your attempts at humour are inappropriate.\" Abelard frowns. \"You nearly got us all killed...",
+   "w": "Generic_Male_NPC/6639a730-c634-48f4-9717-0bfcb8d8c07b.opus"
+  },
+  {
+   "t": "Mort has gone on ahead to clear a path for us. If you want to make yourself useful, go after him and see if the Arch-Militant requires aid. And be quick about it.",
+   "w": "Generic_Male_NPC/733f2512-f962-4a39-8db5-8dbea983a71e.opus"
+  },
+  {
+   "t": "She breaks eye contact with you.",
+   "w": "Generic_Male_NPC/733f2512-f962-4a39-8db5-8dbea983a71e.opus"
+  },
+  {
+   "t": "She breaks eye contact with you. \"Mort has gone on ahead to clear a path for us. If you want to make yourself useful, go after him and see if the Arch-Militant requires aid. And be quick about it.\"",
+   "w": "Generic_Male_NPC/733f2512-f962-4a39-8db5-8dbea983a71e.opus"
+  },
+  {
+   "t": "Edelthrad's eyes widen.",
+   "w": "Generic_Male_NPC/73adc381-2509-49e0-a1a3-f1a2f85e34fd.opus"
+  },
+  {
+   "t": "Edelthrad's eyes widen. \"Shameless filth. How dare—\"",
+   "w": "Generic_Male_NPC/73adc381-2509-49e0-a1a3-f1a2f85e34fd.opus"
+  },
+  {
+   "t": "Shameless filth. How dare—",
+   "w": "Generic_Male_NPC/73adc381-2509-49e0-a1a3-f1a2f85e34fd.opus"
+  },
+  {
+   "t": "Edelthrad nods, satisfied with your answer.",
+   "w": "Generic_Male_NPC/768c0f74-9c7b-459a-a983-5004764bcd95.opus"
+  },
+  {
+   "t": "Edelthrad nods, satisfied with your answer. \"Then let us steel our souls. Our greatest trial awaits.\"",
+   "w": "Generic_Male_NPC/768c0f74-9c7b-459a-a983-5004764bcd95.opus"
+  },
+  {
+   "t": "Then let us steel our souls. Our greatest trial awaits.",
+   "w": "Generic_Male_NPC/768c0f74-9c7b-459a-a983-5004764bcd95.opus"
+  },
+  {
+   "t": "Edelthrad shudders and grabs his shoulder. As you watch, the sleeve of his jacket bursts open, and two bone growths pierce through the fabric.",
+   "w": "Generic_Male_NPC/7e9d7bea-d6c6-4df8-9aa6-0a2698a338f2.opus"
+  },
+  {
+   "t": "Edelthrad shudders and grabs his shoulder. As you watch, the sleeve of his jacket bursts open, and two bone growths pierce through the fabric. \"No matter what ritual Kunrad is performing there... the warp is too strong, I cannot withstand it. I feel my body changing with every second... The warp is ringing in the air... This is the end. We will perish in the warp... along with the Warrant and all the dynasty's heirs. The enemy of Humanity has triumphed.\"",
+   "w": "Generic_Male_NPC/7e9d7bea-d6c6-4df8-9aa6-0a2698a338f2.opus"
+  },
+  {
+   "t": "No matter what ritual Kunrad is performing there... the warp is too strong, I cannot withstand it. I feel my body changing with every second... The warp is ringing in the air... This is the end. We will perish in the warp... along with the Warrant and all the dynasty's heirs. The enemy of Humanity has triumphed.",
+   "w": "Generic_Male_NPC/7e9d7bea-d6c6-4df8-9aa6-0a2698a338f2.opus"
+  },
+  {
+   "t": "Edelthrad looks at you.",
+   "w": "Generic_Male_NPC/89dd86b4-7c08-4950-9362-49cf067802ce.opus"
+  },
+  {
+   "t": "This is your doing!",
+   "w": "Generic_Male_NPC/89dd86b4-7c08-4950-9362-49cf067802ce.opus"
+  },
+  {
+   "t": "What? You!",
+   "w": "Generic_Male_NPC/89dd86b4-7c08-4950-9362-49cf067802ce.opus"
+  },
+  {
+   "t": "What? You!\" Edelthrad looks at you. \"This is your doing!",
+   "w": "Generic_Male_NPC/89dd86b4-7c08-4950-9362-49cf067802ce.opus"
+  },
+  {
+   "t": "Indeed, for the boundless Truth encompasses all. Merely one part of it reached out to you — and answer you did. You could become the new champion.",
+   "w": "Generic_Male_NPC/8bad3e7b-edb8-4093-9fe0-34b9e8c85535.opus"
+  },
+  {
+   "t": "This is troubling... and the timing is inopportune. I am still receiving fragmentary reports from the bridge — Kunrad Voigtvir was spotted there, and even what scant intelligence on his activities I have reminds me of descriptions of sorcerous rituals... If that traitor has resorted to witchcraft, we must stop him at once.",
+   "w": "Generic_Male_NPC/931d58c8-e03c-4ca9-8079-68911e9899d9.opus"
+  },
+  {
+   "t": "...escort the child of the house to safety.",
+   "w": "Generic_Male_NPC/93eaeadd-6adb-47aa-af0d-45e37840a92d.opus"
+  },
+  {
+   "t": "The servo-skull's creaking gradually turns into comprehensible words:",
+   "w": "Generic_Male_NPC/93eaeadd-6adb-47aa-af0d-45e37840a92d.opus"
+  },
+  {
+   "t": "The servo-skull's creaking gradually turns into comprehensible words: \"...escort the child of the house to safety.\"",
+   "w": "Generic_Male_NPC/93eaeadd-6adb-47aa-af0d-45e37840a92d.opus"
+  },
+  {
+   "t": "I sense the mark of the warp on you... an echo of the powers that are ravaging this ship. What is it? The aftermath of the terrors that you had to face or an admission of guilt?",
+   "w": "Generic_Male_NPC/9aa701d6-def0-4656-90c6-91dd898d5fee.opus"
+  },
+  {
+   "t": "The psyker narrows his eyes.",
+   "w": "Generic_Male_NPC/9aa701d6-def0-4656-90c6-91dd898d5fee.opus"
+  },
+  {
+   "t": "The psyker narrows his eyes. \"I sense the mark of the warp on you... an echo of the powers that are ravaging this ship. What is it? The aftermath of the terrors that you had to face or an admission of guilt?\"",
+   "w": "Generic_Male_NPC/9aa701d6-def0-4656-90c6-91dd898d5fee.opus"
+  },
+  {
+   "t": "Edelthrad, who is clutching a bleeding wound on his chest, gives you a tormented look.",
+   "w": "Generic_Male_NPC/9c131aa3-d0ea-4dab-8a97-bd2aa7dcae02.opus"
+  },
+  {
+   "t": "Edelthrad, who is clutching a bleeding wound on his chest, gives you a tormented look. \"Help has arrived? Too late to change the tide, I'm afraid. But if there is any honour in you, we can at least die with dignity and give our lives for the Rogue Trader.\"",
+   "w": "Generic_Male_NPC/9c131aa3-d0ea-4dab-8a97-bd2aa7dcae02.opus"
+  },
+  {
+   "t": "Help has arrived? Too late to change the tide, I'm afraid. But if there is any honour in you, we can at least die with dignity and give our lives for the Rogue Trader.",
+   "w": "Generic_Male_NPC/9c131aa3-d0ea-4dab-8a97-bd2aa7dcae02.opus"
+  },
+  {
+   "t": "I did not expect you would make it here in time — after all, the mutiny caught the entire crew off guard as they were scattered all over the ship... I must say, your wounds...",
+   "w": "Generic_Male_NPC/9e71b97e-872c-4441-bedb-e15953a26983.opus"
+  },
+  {
+   "t": "Genetic code identified. Child of House von Valancius, do you require assistance?",
+   "w": "Generic_Male_NPC/a3f7f6df-78e1-46e7-8871-e0c8d90b6bc6.opus"
+  },
+  {
+   "t": "You hear the voice again, and this time you realise that it is coming from the two speakers built into the Sentinel's shoulders.",
+   "w": "Generic_Male_NPC/a3f7f6df-78e1-46e7-8871-e0c8d90b6bc6.opus"
+  },
+  {
+   "t": "You hear the voice again, and this time you realise that it is coming from the two speakers built into the Sentinel's shoulders. \"Genetic code identified. Child of House von Valancius, do you require assistance?\"",
+   "w": "Generic_Male_NPC/a3f7f6df-78e1-46e7-8871-e0c8d90b6bc6.opus"
+  },
+  {
+   "t": "Edelthrad's eyes widen. \"God-Emperor preserve us, the Rogue Trader is dead? The ship has lost her Lord Captain, and the house its head...\"",
+   "w": "Generic_Male_NPC/a6ecc92b-80d6-4d9a-8303-b832fc3e087a.opus"
+  },
+  {
+   "t": "God-Emperor preserve us, the Rogue Trader is dead? The ship has lost her Lord Captain, and the house its head...",
+   "w": "Generic_Male_NPC/a6ecc92b-80d6-4d9a-8303-b832fc3e087a.opus"
+  },
+  {
+   "t": "Musta been providence... it better have been the Emperor's, not someone else's. When they barged in here, the ones with the Master of Whispers, some officers charged them, but it wasn't even a fight... I grabbed whoever I could and dragged 'em behind the cogitators, then I prayed for our rescue.",
+   "w": "Generic_Male_NPC/af273c17-2531-4977-a64b-01336118fdef.opus"
+  },
+  {
+   "t": "The man glances around the bridge.",
+   "w": "Generic_Male_NPC/af273c17-2531-4977-a64b-01336118fdef.opus"
+  },
+  {
+   "t": "The man glances around the bridge. \"Musta been providence... it better have been the Emperor's, not someone else's. When they barged in here, the ones with the Master of Whispers, some officers charged them, but it wasn't even a fight... I grabbed whoever I could and dragged 'em behind the cogitators, then I prayed for our rescue.\"",
+   "w": "Generic_Male_NPC/af273c17-2531-4977-a64b-01336118fdef.opus"
+  },
+  {
+   "t": "Abelard throws up his hands in despair.",
+   "w": "Generic_Male_NPC/bad20e5a-555f-4572-9c7c-75e51a326c05.opus"
+  },
+  {
+   "t": "Or perhaps Edelthrad and his escort never made it here — which would be even worse!",
+   "w": "Generic_Male_NPC/bad20e5a-555f-4572-9c7c-75e51a326c05.opus"
+  },
+  {
+   "t": "Too late! We are too late!",
+   "w": "Generic_Male_NPC/bad20e5a-555f-4572-9c7c-75e51a326c05.opus"
+  },
+  {
+   "t": "Too late! We are too late!\" Abelard throws up his hands in despair. \"Or perhaps Edelthrad and his escort never made it here — which would be even worse!",
+   "w": "Generic_Male_NPC/bad20e5a-555f-4572-9c7c-75e51a326c05.opus"
+  },
+  {
+   "t": "Idira wipes her mouth and rasps,",
+   "w": "Generic_Male_NPC/bc6b3b9a-c559-4348-80ba-69cf22ac093f.opus"
+  },
+  {
+   "t": "Idira wipes her mouth and rasps, \"What happened to Lady Theodora? Did she follow us?\"",
+   "w": "Generic_Male_NPC/bc6b3b9a-c559-4348-80ba-69cf22ac093f.opus"
+  },
+  {
+   "t": "What happened to Lady Theodora? Did she follow us?",
+   "w": "Generic_Male_NPC/bc6b3b9a-c559-4348-80ba-69cf22ac093f.opus"
+  },
+  {
+   "t": "Edelthrad roars with mad, fanatical rage.",
+   "w": "Generic_Male_NPC/bd236b8f-94cb-4a53-a6b9-01bad5d29b17.opus"
+  },
+  {
+   "t": "Edelthrad roars with mad, fanatical rage. \"I will not die quietly alongside one who is a traitor to his blood! If my last service to the Imperium is to rip out the throat of an enemy of Humanity... then such is the God-Emperor's will!\"",
+   "w": "Generic_Male_NPC/bd236b8f-94cb-4a53-a6b9-01bad5d29b17.opus"
+  },
+  {
+   "t": "I will not die quietly alongside one who is a traitor to his blood! If my last service to the Imperium is to rip out the throat of an enemy of Humanity... then such is the God-Emperor's will!",
+   "w": "Generic_Male_NPC/bd236b8f-94cb-4a53-a6b9-01bad5d29b17.opus"
+  },
+  {
+   "t": "Edelthrad glares at you for a few moments longer.",
+   "w": "Generic_Male_NPC/bd4541e3-cf86-4282-b35c-606f591bc95a.opus"
+  },
+  {
+   "t": "Edelthrad glares at you for a few moments longer. \"Perhaps. The God-Emperor knows this crew is infested with corruption as it is...\"",
+   "w": "Generic_Male_NPC/bd4541e3-cf86-4282-b35c-606f591bc95a.opus"
+  },
+  {
+   "t": "Perhaps. The God-Emperor knows this crew is infested with corruption as it is...",
+   "w": "Generic_Male_NPC/bd4541e3-cf86-4282-b35c-606f591bc95a.opus"
+  },
+  {
+   "t": "...middle and upper decks. Assuming the probability of safe placement in areas of concentration of armed units. Calculating...",
+   "w": "Generic_Male_NPC/bd651264-d8c5-4ba5-87c5-edcd1ca078ea.opus"
+  },
+  {
+   "t": "...middle and upper decks. Assuming the probability of safe placement in areas of concentration of armed units. Calculating...\" The servo-skull twitches and makes a few clicks. \"To prevent unauthorised units from breaching the Warrant Chamber, pre-emptive sealing must be initiated. The mobile unit will start executing the received order immediately after the safety of the Warrant is secured.",
+   "w": "Generic_Male_NPC/bd651264-d8c5-4ba5-87c5-edcd1ca078ea.opus"
+  },
+  {
+   "t": "The servo-skull twitches and makes a few clicks.",
+   "w": "Generic_Male_NPC/bd651264-d8c5-4ba5-87c5-edcd1ca078ea.opus"
+  },
+  {
+   "t": "To prevent unauthorised units from breaching the Warrant Chamber, pre-emptive sealing must be initiated. The mobile unit will start executing the received order immediately after the safety of the Warrant is secured.",
+   "w": "Generic_Male_NPC/bd651264-d8c5-4ba5-87c5-edcd1ca078ea.opus"
+  },
+  {
+   "t": "Enough talking rubbish! The Navigator's alive and ready to take the ship out of the warp if he gets some help from the bridge!",
+   "w": "Generic_Male_NPC/c4464629-eede-4bef-be99-31c88cf3ba5e.opus"
+  },
+  {
+   "t": "I am the beginning and the end, and all that courses in between. I am the voice of the Truth that is destined to triumph, for this triumph is the terminal point of every twisted maze of fate.",
+   "w": "Generic_Male_NPC/c6d2ac06-fa7b-43d0-ad71-6e96b4c334c1.opus"
+  },
+  {
+   "t": "The vision lets out a cawing laugh.",
+   "w": "Generic_Male_NPC/c6d2ac06-fa7b-43d0-ad71-6e96b4c334c1.opus"
+  },
+  {
+   "t": "The vision lets out a cawing laugh. \"I am the beginning and the end, and all that courses in between. I am the voice of the Truth that is destined to triumph, for this triumph is the terminal point of every twisted maze of fate.\"",
+   "w": "Generic_Male_NPC/c6d2ac06-fa7b-43d0-ad71-6e96b4c334c1.opus"
+  },
+  {
+   "t": "Mort! Take a team with you and clear a path to the transport line! Do not let a single whoreson survive!",
+   "w": "Generic_Male_NPC/c743aeb0-7cfd-4da5-add2-1822e8c5a5a2.opus"
+  },
+  {
+   "t": "Theodora waves her hand in a commanding gesture.",
+   "w": "Generic_Male_NPC/c743aeb0-7cfd-4da5-add2-1822e8c5a5a2.opus"
+  },
+  {
+   "t": "Theodora waves her hand in a commanding gesture. \"Mort! Take a team with you and clear a path to the transport line! Do not let a single whoreson survive!\"",
+   "w": "Generic_Male_NPC/c743aeb0-7cfd-4da5-add2-1822e8c5a5a2.opus"
+  },
+  {
+   "t": "Edelthrad lowers his head. Then he sighs and locks eyes with you, his gaze cold, haughty, and fanatical.",
+   "w": "Generic_Male_NPC/c7571803-1037-4d97-a9c1-3c58c1cf9428.opus"
+  },
+  {
+   "t": "Edelthrad lowers his head. Then he sighs and locks eyes with you, his gaze cold, haughty, and fanatical. \"The ritual will not be completed — I'll take care of it. And you... see to it that the voidship breaks free from the warp. Watch over our realm. And farewell.\"",
+   "w": "Generic_Male_NPC/c7571803-1037-4d97-a9c1-3c58c1cf9428.opus"
+  },
+  {
+   "t": "The ritual will not be completed — I'll take care of it. And you... see to it that the voidship breaks free from the warp. Watch over our realm. And farewell.",
+   "w": "Generic_Male_NPC/c7571803-1037-4d97-a9c1-3c58c1cf9428.opus"
+  },
+  {
+   "t": "I've seen it before. We'd... we'd better get away from him. The changes are already accelerating...",
+   "w": "Generic_Male_NPC/cb198aa7-ff5b-482d-86ad-ed214c20f777.opus"
+  },
+  {
+   "t": "Idira looks anxiously at Edelthrad. Then she glances back at you.",
+   "w": "Generic_Male_NPC/cb198aa7-ff5b-482d-86ad-ed214c20f777.opus"
+  },
+  {
+   "t": "Idira looks anxiously at Edelthrad. Then she glances back at you. \"I've seen it before. We'd... we'd better get away from him. The changes are already accelerating...\"",
+   "w": "Generic_Male_NPC/cb198aa7-ff5b-482d-86ad-ed214c20f777.opus"
+  },
+  {
+   "t": "—igh levels of caustic humours. The subject is in a state of heightened stress. Do you require assistance?",
+   "w": "Generic_Male_NPC/cd1f2d20-78a2-4dfa-9158-86279d3519ce.opus"
+  },
+  {
+   "t": "\"—igh levels of caustic humours. The subject is in a state of heightened stress. Do you require assistance?\" You do not understand where this quiet voice is coming from, crackling like static. Is it the Sentinel? The cogitator? Is it a figment of your weary mind? Whichever it is, you can clearly hear every word.",
+   "w": "Generic_Male_NPC/cd1f2d20-78a2-4dfa-9158-86279d3519ce.opus"
+  },
+  {
+   "t": "You do not understand where this quiet voice is coming from, crackling like static. Is it the Sentinel? The cogitator? Is it a figment of your weary mind? Whichever it is, you can clearly hear every word.",
+   "w": "Generic_Male_NPC/cd1f2d20-78a2-4dfa-9158-86279d3519ce.opus"
+  },
+  {
+   "t": "Is that right, Adepta Sanctimonious? What, we'll just pretend like we didn't see the Lord Captain standing there in the fire? Abelard, you tell her!",
+   "w": "Generic_Male_NPC/cfa9a312-b948-4b6b-b851-b586f79acb28.opus"
+  },
+  {
+   "t": "Edelthrad gives you a confused look. Then, as realisation dawns on him, his eyes fill with disbelief.",
+   "w": "Generic_Male_NPC/d9833d24-6495-47d0-90fc-3d6e2b124d9a.opus"
+  },
+  {
+   "t": "Edelthrad gives you a confused look. Then, as realisation dawns on him, his eyes fill with disbelief. \"No... The Rogue Trader... is dead?\"",
+   "w": "Generic_Male_NPC/d9833d24-6495-47d0-90fc-3d6e2b124d9a.opus"
+  },
+  {
+   "t": "No... The Rogue Trader... is dead?",
+   "w": "Generic_Male_NPC/d9833d24-6495-47d0-90fc-3d6e2b124d9a.opus"
+  },
+  {
+   "t": "Edelthrad! Don't!",
+   "w": "Generic_Male_NPC/dac77cc9-64cc-48c6-8e64-67be943696a0.opus"
+  },
+  {
+   "t": "Edelthrad stares at you, and his eyes harden with cold resolve once more.",
+   "w": "Generic_Male_NPC/db2cc575-8ea3-4383-838c-3e930c02b9b4.opus"
+  },
+  {
+   "t": "Edelthrad stares at you, and his eyes harden with cold resolve once more. \"Then we have no right to bow our heads...\"",
+   "w": "Generic_Male_NPC/db2cc575-8ea3-4383-838c-3e930c02b9b4.opus"
+  },
+  {
+   "t": "Then we have no right to bow our heads...",
+   "w": "Generic_Male_NPC/db2cc575-8ea3-4383-838c-3e930c02b9b4.opus"
+  },
+  {
+   "t": "My lord, I beg your pardon for interrupting...",
+   "w": "Generic_Male_NPC/e45bd0a0-c8aa-43f4-940f-fff0c360a31f.opus"
+  },
+  {
+   "t": "My lord, I beg your pardon for interrupting...\" The officer quickly bows. \"The people are asking for orders. You came back to save us, so now we will follow you through thick and thin...",
+   "w": "Generic_Male_NPC/e45bd0a0-c8aa-43f4-940f-fff0c360a31f.opus"
+  },
+  {
+   "t": "The officer quickly bows.",
+   "w": "Generic_Male_NPC/e45bd0a0-c8aa-43f4-940f-fff0c360a31f.opus"
+  },
+  {
+   "t": "The people are asking for orders. You came back to save us, so now we will follow you through thick and thin...",
+   "w": "Generic_Male_NPC/e45bd0a0-c8aa-43f4-940f-fff0c360a31f.opus"
+  },
+  {
+   "t": "Ravor turns around and looks up at you. He hesitates for a few moments, then addresses Abelard, who is standing next to you.",
+   "w": "Generic_Male_NPC/e669a6cf-3bd5-4459-98d0-6cb0d28a667b.opus"
+  },
+  {
+   "t": "Ravor turns around and looks up at you. He hesitates for a few moments, then addresses Abelard, who is standing next to you. \"Seneschal, the Navigator's Sanctum is silent. The vox-signal is stable, which means...\"",
+   "w": "Generic_Male_NPC/e669a6cf-3bd5-4459-98d0-6cb0d28a667b.opus"
+  },
+  {
+   "t": "Seneschal, the Navigator's Sanctum is silent. The vox-signal is stable, which means...",
+   "w": "Generic_Male_NPC/e669a6cf-3bd5-4459-98d0-6cb0d28a667b.opus"
+  },
+  {
+   "t": "Possibly. Quite likely.",
+   "w": "Generic_Male_NPC/ea724255-9ae5-4d75-a08c-315ef9ccec94.opus"
+  },
+  {
+   "t": "Possibly. Quite likely.\" Theodora winces and flicks the switch on her vox a few times. \"We will investigate at a later time. Right now we need to isolate the affected compartments and try to assess the situation.",
+   "w": "Generic_Male_NPC/ea724255-9ae5-4d75-a08c-315ef9ccec94.opus"
+  },
+  {
+   "t": "Theodora winces and flicks the switch on her vox a few times.",
+   "w": "Generic_Male_NPC/ea724255-9ae5-4d75-a08c-315ef9ccec94.opus"
+  },
+  {
+   "t": "We will investigate at a later time. Right now we need to isolate the affected compartments and try to assess the situation.",
+   "w": "Generic_Male_NPC/ea724255-9ae5-4d75-a08c-315ef9ccec94.opus"
+  },
+  {
+   "t": "Resisting the inevitable means only that realisation and submission will bring greater torment. There is no power that can hinder the flows of fate.",
+   "w": "Generic_Male_NPC/ebe853b5-0487-46f2-9dd3-9010557a324f.opus"
+  },
+  {
+   "t": "Theodora hisses almost painfully, as if wounded by your words.",
+   "w": "Generic_Male_NPC/ebe853b5-0487-46f2-9dd3-9010557a324f.opus"
+  },
+  {
+   "t": "Theodora hisses almost painfully, as if wounded by your words. \"Resisting the inevitable means only that realisation and submission will bring greater torment. There is no power that can hinder the flows of fate.\"",
+   "w": "Generic_Male_NPC/ebe853b5-0487-46f2-9dd3-9010557a324f.opus"
+  },
+  {
+   "t": "Edelthrad, who is clutching the bleeding wound on his chest, gives you a hateful glare.",
+   "w": "Generic_Male_NPC/ef4aed7f-a832-408f-8892-f7a1e270cfee.opus"
+  },
+  {
+   "t": "Edelthrad, who is clutching the bleeding wound on his chest, gives you a hateful glare. \"Traitor... Right when we needed all forces to deliver a decisive blow, you stepped aside! Do not even try to claim that my vox-casts did not reach you!\"",
+   "w": "Generic_Male_NPC/ef4aed7f-a832-408f-8892-f7a1e270cfee.opus"
+  },
+  {
+   "t": "Traitor... Right when we needed all forces to deliver a decisive blow, you stepped aside! Do not even try to claim that my vox-casts did not reach you!",
+   "w": "Generic_Male_NPC/ef4aed7f-a832-408f-8892-f7a1e270cfee.opus"
+  },
+  {
+   "t": "A cavalcade of hazy glimpses of a future yet unknown passes before your eyes. A flash of crimson... purple... The images replace one another in a violent kaleidoscope without ever letting you get a proper look at them. Through the rippling mirage, you see a twisted image of Abelard, the loyal Seneschal of the dynasty.",
+   "w": "Generic_Male_NPC/f2e57fee-5a95-4ca8-82d6-14fee2e16974.opus"
+  },
+  {
+   "t": "A cavalcade of hazy glimpses of a future yet unknown passes before your eyes. A flash of crimson... purple... The images replace one another in a violent kaleidoscope without ever letting you get a proper look at them. Through the rippling mirage, you see a twisted image of Abelard, the loyal Seneschal of the dynasty. \"The path is set, Child of the Dawn. The thread is woven. Follow it... servant of mine.\"",
+   "w": "Generic_Male_NPC/f2e57fee-5a95-4ca8-82d6-14fee2e16974.opus"
+  },
+  {
+   "t": "The path is set, Child of the Dawn. The thread is woven. Follow it... servant of mine.",
+   "w": "Generic_Male_NPC/f2e57fee-5a95-4ca8-82d6-14fee2e16974.opus"
+  },
+  {
+   "t": "Let us leave this conversation for another time. Master Edelthrad, it is with great sorrow that I inform you that Lady Theodora von Valancius is dead.",
+   "w": "Generic_Male_NPC/f5a5b896-7f37-4e32-90e0-d7a76db8aad3.opus"
+  },
+  {
+   "t": "As First Officer, it is my duty... to inform you, with the greatest regret and indelible sorrow, that Lord Captain Theodora von Valancius is dead. May her memory never fade from the annals of the dynasty.",
+   "w": "Generic_Male_NPC/fdb14699-616e-4862-8eab-cec0f8c56766.opus"
+  },
+  {
+   "t": "It takes time for Abelard to respond: you watch as he grits his teeth, unable to bring himself to say anything. Finally, he adjusts his blood-stained coat, straightens, and begins to speak,",
+   "w": "Generic_Male_NPC/fdb14699-616e-4862-8eab-cec0f8c56766.opus"
+  },
+  {
+   "t": "It takes time for Abelard to respond: you watch as he grits his teeth, unable to bring himself to say anything. Finally, he adjusts his blood-stained coat, straightens, and begins to speak, \"As First Officer, it is my duty... to inform you, with the greatest regret and indelible sorrow, that Lord Captain Theodora von Valancius is dead. May her memory never fade from the annals of the dynasty.\"",
+   "w": "Generic_Male_NPC/fdb14699-616e-4862-8eab-cec0f8c56766.opus"
+  }
+ ]
+}
