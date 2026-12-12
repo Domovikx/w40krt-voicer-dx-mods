@@ -73,3 +73,7 @@ data/catalog/*/
 # (сейчас tmp/build/).
 target/
 data/build/
+
+# ─── Релизные архивы (2026-12-12) ────────────────────────────────────────────
+# Собираются `node tools/release_pack.mts` из runtime/ и pack/; в git не нужны.
+dist/

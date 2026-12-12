@@ -87,7 +87,14 @@ function main(): number {
       continue;
     }
 
-    const rel = `Localization/${bucket}/${guid}.opus`;
+    // Раскладка ровно как у мода: <mod>/Localization/<lang>/<bucket>/<guid>.opus.
+    // Раньше бакет лежал сразу под Localization/ — установщик копировал в
+    // Localization/<lang>/ и получался лишний уровень.
+    // Путь файла в паке (он же в манифесте).
+    const rel = `Localization/${lang}/${bucket}/${guid}.opus`;
+    // Путь для mappings — ОТНОСИТЕЛЬНО папки языка: мод склеивает
+    // localizationDir + w, а localizationDir уже = <mod>/Localization/<lang>/.
+    const wavKey = `${bucket}/${guid}.opus`;
     const dst = join(outRoot, rel);
     mkdirSync(dirname(dst), { recursive: true });
 
@@ -122,7 +129,7 @@ function main(): number {
     for (const t of texts) {
       if (seen.has(t)) continue;
       seen.add(t);
-      entries.push({ t, w: rel });
+      entries.push({ t, w: wavKey });
     }
 
     // Ключ целой фразы — из ЦЕЛОЙ строки локали (`phrase_text`), а не склейкой
@@ -133,12 +140,12 @@ function main(): number {
     const whole = wholeRaw
       ? normalizeText(wholeRaw, lang)
       : normalizeText(parts.map((p) => p.text).join(" "), lang);
-    if (!dynamic && isUsableKey(whole) && !seen.has(whole)) entries.push({ t: whole, w: rel });
+    if (!dynamic && isUsableKey(whole) && !seen.has(whole)) entries.push({ t: whole, w: wavKey });
     shards.set(bucket, entries);
   }
 
   // mappings: шард на бакет, формат мода {"entries":[{"t","w"}]}
-  const mapsDir = join(outRoot, "mappings");
+  const mapsDir = join(outRoot, "Localization", lang, "mappings");
   mkdirSync(mapsDir, { recursive: true });
   const hashes: Record<string, string> = {};
   let entriesTotal = 0;
@@ -154,9 +161,20 @@ function main(): number {
     entries.sort((a, b) => a.w.localeCompare(b.w) || a.t.localeCompare(b.t));
     const file = join(mapsDir, `${bucket}.json`);
     writeFileSync(file, `${JSON.stringify({ version: 1, entries }, null, 1)}\n`, "utf8");
-    hashes[`mappings/${bucket}.json`] = `sha256:${createHash("sha256").update(readFileSync(file)).digest("hex")}`;
+    hashes[`Localization/${lang}/mappings/${bucket}.json`] = `sha256:${createHash("sha256").update(readFileSync(file)).digest("hex")}`;
     entriesTotal += entries.length;
   }
+
+  // Чистим хвосты прошлой сборки, включая СТАРУЮ раскладку (бакеты лежали прямо
+  // под Localization/, а mappings — в корне пака). Иначе после смены раскладки
+  // в паке остаются две копии аудио.
+  const locRoot = join(outRoot, "Localization");
+  if (existsSync(locRoot)) {
+    for (const entry of readdirSync(locRoot)) {
+      if (entry !== lang) rmSync(join(locRoot, entry), { recursive: true, force: true });
+    }
+  }
+  rmSync(join(outRoot, "mappings"), { recursive: true, force: true });
 
   // Чистим хвосты прошлой сборки: аудио без фразы и mappings без бакета.
   let removed = 0;
@@ -193,8 +211,8 @@ function main(): number {
     phrases: keepAudio.size,
     mappingEntries: entriesTotal,
     bytes,
-    audio: "Localization/",
-    mappings: "mappings/",
+    audio: `Localization/${lang}/`,
+    mappings: `Localization/${lang}/mappings/`,
     incomplete: incomplete.length,
     hashes,
   };
@@ -202,10 +220,9 @@ function main(): number {
   writeFileSync(
     join(outRoot, "INSTALL.md"),
     `# Установка пака ${lang}\n\n` +
-      `1. Скопировать содержимое \`pack/${lang}/\` в папку мода:\n` +
-      `   \`<мод>/Localization/${lang === "ru" ? "ruRU" : lang}/\`\n` +
-      `   (папки \`Localization/\` и \`mappings/\` — рядом, как в оригинальном моде)\n` +
-      `2. Включить в UMM язык \`${lang}\`.\n\n` +
+      `1. Скопировать папку \`pack/${lang}/Localization/${lang}\` в папку мода так, чтобы вышло\n` +
+      `   \`<мод>/Localization/${lang}/\` (внутри — \`<Cast>/*.opus\` и \`mappings/*.json\`).\n` +
+      `2. В настройках мода в UMM выбрать язык \`${lang}\`.\n\n` +
       `Фраз: ${keepAudio.size}, записей в mappings: ${entriesTotal}, ` +
       `размер: ${(bytes / 1024 / 1024).toFixed(1)} МБ.\n` +
       `Одна фраза = один файл; внутри — все её части разными голосами.\n`,

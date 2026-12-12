@@ -10,7 +10,7 @@
  */
 
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -261,4 +261,51 @@ test("нативная озвучка — только у языков с дуб
     }
   }
   assert.deepEqual(problems, [], "нативная озвучка разошлась с data/languages.mts");
+});
+
+/**
+ * Пак: mappings ведут на существующие файлы, ключи не дублируются и не мусорные.
+ *
+ * Ловит класс ошибок, найденный 2026-12-12: `w` был путём от корня пака, а мод
+ * склеивает его с папкой языка (`Localization/<lang>/`) — файл «не находился».
+ * Проверяем ровно контракт: `w` — путь ОТНОСИТЕЛЬНО папки языка.
+ */
+test("пак: mappings указывают на существующие файлы, ключи уникальны", () => {
+  const packDir = join(ROOT, "pack", "ru");
+  const mapsDir = join(packDir, "Localization", "ru", "mappings");
+  const hasPack = existsSync(mapsDir);
+  if (!hasPack) return; // пак не собран — тест пропускается
+
+  const problems: string[] = [];
+  let entries = 0;
+  let crossShard = 0;
+  // Дубли ВНУТРИ шарда — баг (мод возьмёт случайный из двух). Дубли МЕЖДУ шардами
+  // допустимы: одинаковый текст у двух фраз — мод возьмёт файл по алфавиту, текст
+  // тот же, звучание подходит. Их считаем отдельно.
+  const globalKeys = new Set<string>();
+
+  for (const name of readdirSync(mapsDir).filter((f) => f.endsWith(".json"))) {
+    const seen = new Set<string>();
+    const doc = JSON.parse(readFileSync(join(mapsDir, name), "utf8")) as { entries?: { t?: string; w?: string }[] };
+    for (const entry of doc.entries ?? []) {
+      entries += 1;
+      const text = entry.t ?? "";
+      const wav = entry.w ?? "";
+      if (!text || !wav) { problems.push(`${name}: пустая запись`); continue; }
+      if (seen.has(text)) problems.push(`${name}: дубль ключа «${text.slice(0, 40)}»`);
+      seen.add(text);
+      if (globalKeys.has(text)) crossShard += 1;
+      globalKeys.add(text);
+      if (!isUsableKey(text)) problems.push(`${name}: мусорный ключ «${text}»`);
+      // w — относительно папки языка, а не от корня пака/мода.
+      if (wav.startsWith("Localization/") || wav.startsWith("Localization\\")) {
+        problems.push(`${name}: w начинается с Localization/ — мод не найдёт файл`);
+      }
+      if (!existsSync(join(mapsDir, "..", wav))) problems.push(`${name}: нет файла ${wav}`);
+    }
+  }
+
+  assert.ok(entries > 0, "mappings пусты");
+  if (crossShard > 0) console.log(`  (ключей, повторяющихся между шардами: ${crossShard} — допустимо)`);
+  assert.deepEqual(problems.slice(0, 5), [], `проблемы пака: ${problems.length} из ${entries}`);
 });
