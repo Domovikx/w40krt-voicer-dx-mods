@@ -69,6 +69,12 @@ namespace W40KRTAudioDirectMod
             }
         }
 
+        /// <summary>Диагностика для e2e: сколько клипов декодировано и последняя ошибка.</summary>
+        public static int DecodedCount;
+        public static int LastPcmSamples;
+        public static string LastPlayInfo = "";
+        public static string LastError = "";
+
         public static bool IsPlaying
         {
             get { return _source != null && _source.isPlaying; }
@@ -79,7 +85,83 @@ namespace W40KRTAudioDirectMod
             get { return _source != null && _source.clip != null ? _source.clip.length : 0f; }
         }
 
-        /// <summary>Запросить воспроизведение файла. Повторный вызов с тем же путём — бесплатно.</summary>
+        /// <summary>
+        /// Воспроизведение через Unity AudioSource. В Rogue Trader НЕ РАБОТАЕТ:
+        /// Unity-аудио у игры выключено (`AudioSettings.outputSampleRate == 0`,
+        /// `AudioClip.Create` отдаёт 0 сэмплов) — проверено 2026-12-11.
+        /// Рабочий путь: `TryDecodeToWav` + `mciSendString` (см. `Main.PlayClip`).
+        /// Оставлено как запасной, если игра когда-нибудь включит Unity-аудио.
+        /// </summary>
+        /// <summary>
+        /// Декодировать opus в WAV (PCM16 mono 48 кГц) для проигрывания через MCI.
+        ///
+        /// Зачем не AudioSource: у игры выключено Unity-аудио
+        /// (`AudioSettings.outputSampleRate == 0`, `AudioClip.Create` даёт 0 сэмплов),
+        /// поэтому играем через `mciSendString`, как мод и делал для WAV.
+        /// </summary>
+        /// <summary>Декодировать opus в PCM (float, моно 48 кГц) для waveOut.</summary>
+        public static float[] DecodeToPcm(string opusPath, out string error)
+        {
+            error = "";
+            try
+            {
+                var pcm = Decode(File.ReadAllBytes(opusPath));
+                if (pcm.Length == 0) { error = "декодер вернул 0 сэмплов"; return null; }
+                LastPcmSamples = pcm.Length;
+                DecodedCount++;
+                return pcm;
+            }
+            catch (Exception e)
+            {
+                error = e.GetType().Name + ": " + e.Message;
+                LastError = error;
+                return null;
+            }
+        }
+
+        public static bool TryDecodeToWav(string opusPath, string wavPath, out string error)
+        {
+            error = "";
+            try
+            {
+                float[] pcm = Decode(File.ReadAllBytes(opusPath));
+                if (pcm.Length == 0) { error = "декодер вернул 0 сэмплов"; return false; }
+                using (var fs = new FileStream(wavPath, FileMode.Create, FileAccess.Write))
+                using (var bw = new BinaryWriter(fs))
+                {
+                    int dataBytes = pcm.Length * 2;
+                    bw.Write(new[] { (byte)'R', (byte)'I', (byte)'F', (byte)'F' });
+                    bw.Write(36 + dataBytes);
+                    bw.Write(new[] { (byte)'W', (byte)'A', (byte)'V', (byte)'E' });
+                    bw.Write(new[] { (byte)'f', (byte)'m', (byte)'t', (byte)' ' });
+                    bw.Write(16);
+                    bw.Write((short)1);           // PCM
+                    bw.Write((short)1);           // mono
+                    bw.Write(SampleRate);
+                    bw.Write(SampleRate * 2);     // byte rate
+                    bw.Write((short)2);           // block align
+                    bw.Write((short)16);          // bits
+                    bw.Write(new[] { (byte)'d', (byte)'a', (byte)'t', (byte)'a' });
+                    bw.Write(dataBytes);
+                    for (int i = 0; i < pcm.Length; i++)
+                    {
+                        float v = pcm[i];
+                        if (v > 1f) v = 1f; else if (v < -1f) v = -1f;
+                        bw.Write((short)(v * 32767f));
+                    }
+                }
+                LastPcmSamples = pcm.Length;
+                DecodedCount++;
+                return true;
+            }
+            catch (Exception e)
+            {
+                error = e.GetType().Name + ": " + e.Message;
+                LastError = error;
+                return false;
+            }
+        }
+
         public static void Play(string path, float volume = 1f)
         {
             if (_source == null || string.IsNullOrEmpty(path)) return;
@@ -104,18 +186,31 @@ namespace W40KRTAudioDirectMod
                 try
                 {
                     var pcm = Decode(File.ReadAllBytes(path));
+                    LastPcmSamples = pcm.Length;
                     Enqueue(() =>
                     {
-                        clip = AudioClip.Create(Path.GetFileNameWithoutExtension(path), pcm.Length, 1, SampleRate, false);
-                        clip.SetData(pcm, 0);
-                        Store(path, clip);
-                        PlayClip(clip, volume);
-                        Interlocked.Decrement(ref _pending);
+                        try
+                        {
+                            DecodedCount++;
+                            LastError = "";
+                            clip = AudioClip.Create(Path.GetFileNameWithoutExtension(path), pcm.Length, 1, SampleRate, false);
+                            LastPlayInfo = "created=" + (clip != null) + " samples=" + (clip == null ? -1 : clip.samples)
+                                + " outRate=" + AudioSettings.outputSampleRate;
+                            clip.SetData(pcm, 0);
+                            Store(path, clip);
+                            PlayClip(clip, volume);
+                        }
+                        catch (Exception e)
+                        {
+                            LastError = e.GetType().Name + ": " + e.Message;
+                        }
+                        finally { Interlocked.Decrement(ref _pending); }
                     });
                 }
                 catch (Exception e)
                 {
                     Interlocked.Decrement(ref _pending);
+                    LastError = e.Message;
                     Debug.LogWarning("[OpusPlayer] decode " + Path.GetFileName(path) + ": " + e.Message);
                 }
                 GC.KeepAlive(clip);
@@ -140,6 +235,9 @@ namespace W40KRTAudioDirectMod
 
         private static void PlayClip(AudioClip clip, float volume)
         {
+            LastPlayInfo = LastPlayInfo + " | play: samples=" + (clip == null ? -1 : clip.samples)
+                + " srcNull=" + (_source == null)
+                + " vol=" + volume.ToString("0.00");
             _source.Stop();
             _source.clip = clip;
             _source.volume = Mathf.Clamp01(volume);

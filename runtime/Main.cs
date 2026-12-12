@@ -14,7 +14,7 @@ namespace W40KRTAudioDirectMod
     public class Settings : UnityModManager.ModSettings
     {
         public int Volume = 100;
-        public string Language = "ruRU_cosy";
+        public string Language = "ru";
         public int DuckLevel = 50;
         public bool MuteEnglishVoice = true;
         public bool VerboseDebugLog = false;
@@ -34,6 +34,14 @@ namespace W40KRTAudioDirectMod
         private static string modPath;
         private static Settings settings;
         private static List<KeyValuePair<string, string>> textMappings = new List<KeyValuePair<string, string>>();
+        // Индекс «нормализованный текст → файл»: поиск O(1) вместо перебора 35 тыс. записей
+        // на каждый set_text (главный горячий путь мода).
+        private static Dictionary<string, string> textIndex = new Dictionary<string, string>();
+        private static HashSet<string> mappedTexts = new HashSet<string>();
+        // Индекс «guid → путь к файлу»: избавляет от Directory.GetFiles(...AllDirectories)
+        // на каждую реплику диалога (обход 35 тыс. файлов на строку).
+        private static Dictionary<string, string> guidIndex = new Dictionary<string, string>();
+        private static string[] languageFoldersCache;
 
         [DllImport("winmm.dll")]
         private static extern int mciSendString(string cmd, StringBuilder ret, int retLen, IntPtr hwnd);
@@ -73,13 +81,32 @@ namespace W40KRTAudioDirectMod
             modEntry.OnToggle = (entry, value) => { Enabled = value; if (!value) { isPlaying = false; RestoreMusic(); FlushTracking(); } return true; };
             modEntry.OnUpdate = OnUpdate;
             modEntry.OnGUI = OnGui;
+            // Opus: MCI не умеет opus, а WAV-пак — десятки ГБ. Отдельный AudioSource.
+            var opusHost = new GameObject("W40KRTAudioDirectMod_Opus");
+            UnityEngine.Object.DontDestroyOnLoad(opusHost);
+            OpusPlayer.Init(opusHost);
+            // BASS: основной путь для opus (стриминг без декода в моде).
+            if (!BassPlayer.Init(modPath))
+                LogTrigger("BASS init failed: " + BassPlayer.LastError);
             modEntry.OnSaveGUI = (entry) => settings.Save(entry);
+            modEntry.OnShowGUI = (entry) => { guiPage = 0; packReport = null; fallbackMappingsCount = 0; };
 
             return true;
         }
 
         private static int updateCount;
         private static bool isPlaying;
+        private static bool isPlayingOpus;
+        private static bool isPlayingWave;
+        private static bool isPlayingBass;
+
+        // Страница «Пак и проверка»: состояние окна, не настройка (в Settings.xml не пишем).
+        private static int guiPage;
+        private static string packReport;
+        private static int packFilesChecked;
+        private static int packFilesMissing;
+        private static int packFilesOnDisk = -1;
+        private static int fallbackMappingsCount;
         private static StringBuilder mciStatusBuf = new StringBuilder(256);
         private static List<KeyValuePair<object, PropertyInfo>> duckProps = new List<KeyValuePair<object, PropertyInfo>>();
         private static int restoreFrames; // countdown: keep resetting RTPC after restore
@@ -645,9 +672,77 @@ namespace W40KRTAudioDirectMod
             LogDuck("RestoreMusic (fade=" + fadeFramesRemaining + " frames, then restoreFrames=60)");
         }
 
+        private static int testPlayFrames;
+
         private static void OnUpdate(UnityModManager.ModEntry modEntry, float delta)
         {
+            OpusPlayer.Update();
             FlushTrackingIfNeeded();
+
+            // Дебаг-хоткей для e2e: Ctrl+Shift+F7 проигрывает первую запись из mappings.
+            // Нужен, чтобы проверить цепочку mappings → PlayClip → OpusPlayer без геймплея
+            // (в главном меню играемых реплик нет). F9 не берём: в игре это quickload.
+            if (settings.VerboseDebugLog
+                && (UnityEngine.Input.GetKey(KeyCode.LeftControl) || UnityEngine.Input.GetKey(KeyCode.RightControl))
+                && (UnityEngine.Input.GetKey(KeyCode.LeftShift) || UnityEngine.Input.GetKey(KeyCode.RightShift))
+                && UnityEngine.Input.GetKeyDown(KeyCode.F7))
+            {
+                if (textMappings.Count > 0)
+                {
+                    var kv = textMappings[0];
+                    LogTrigger("TEST play wav=" + kv.Key + " text=" + Shorten(kv.Value));
+                    // Изоляция Unity API: если простой клип тоже создаётся с samples=0,
+                    // проблема не в нашем декодере.
+                    try
+                    {
+                        var probe = AudioClip.Create("probe", 4800, 1, 48000, false);
+                        LogTrigger("TEST api: created=" + (probe != null) + " samples=" + (probe == null ? -1 : probe.samples)
+                            + " outRate=" + AudioSettings.outputSampleRate);
+                    }
+                    catch (Exception e) { LogTrigger("TEST api error: " + e.Message); }
+                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    PlayClip(kv.Key);
+                    sw.Stop();
+                    LogTrigger("TEST latency: " + sw.ElapsedMilliseconds + " ms (BASS: чтение файла + создание потока)");
+                    testPlayFrames = 120;  // ~2 с: первый декод включает JIT Concentus
+                }
+                else
+                {
+                    LogTrigger("TEST play: mappings пусты (пак не найден?)");
+                }
+            }
+
+            if (testPlayFrames > 0)
+            {
+                testPlayFrames--;
+                if (testPlayFrames == 0)
+                    LogTrigger("TEST state: opus=" + OpusPlayer.IsPlaying + " mci=" + isPlaying
+                        + " seconds=" + OpusPlayer.PlaybackSeconds.ToString("0.0")
+                        + " decoded=" + OpusPlayer.DecodedCount
+                        + " pcm=" + OpusPlayer.LastPcmSamples
+                        + " bass=" + BassPlayer.IsPlaying
+                        + " bassErr=" + (string.IsNullOrEmpty(BassPlayer.LastError) ? "-" : BassPlayer.LastError)
+                        + " wave=" + WaveOutPlayer.IsPlaying
+                        + " waveErr=" + (string.IsNullOrEmpty(WaveOutPlayer.LastError) ? "-" : WaveOutPlayer.LastError)
+                        + " info=" + OpusPlayer.LastPlayInfo
+                        + " err=" + (string.IsNullOrEmpty(OpusPlayer.LastError) ? "-" : OpusPlayer.LastError));
+            }
+
+            if (isPlayingOpus && !OpusPlayer.IsPlaying)
+            {
+                isPlayingOpus = false;
+                RestoreMusic();
+            }
+            if (isPlayingWave && !WaveOutPlayer.IsPlaying)
+            {
+                isPlayingWave = false;
+                RestoreMusic();
+            }
+            if (isPlayingBass && !BassPlayer.IsPlaying)
+            {
+                isPlayingBass = false;
+                RestoreMusic();
+            }
 
             if (isPlaying)
             {
@@ -743,12 +838,14 @@ namespace W40KRTAudioDirectMod
 
             GUILayout.Space(10f);
             GUILayout.Label("Язык озвучки (папка WAV):");
-            string[] langLabels = { "CosyVoice3", "Qwen3" };
-            string[] langValues = { "ruRU_cosy", "ruRU" };
+            // Языки = папки, которые реально лежат в Localization/: не надо помнить
+            // легаси-имена (ruRU_cosy/Qwen3) и пак ставится просто в Localization/<lang>.
+            string[] langValues = LanguageFolders();
+            if (langValues.Length == 0) langValues = new[] { settings.Language };
             int langIdx = 0;
             for (int i = 0; i < langValues.Length; i++)
                 if (settings.Language == langValues[i]) { langIdx = i; break; }
-            int newLangIdx = GUILayout.Toolbar(langIdx, langLabels, GUILayout.Width(200f));
+            int newLangIdx = GUILayout.Toolbar(langIdx, langValues, GUILayout.Width(200f));
             if (newLangIdx != langIdx)
             {
                 settings.Language = langValues[newLangIdx];
@@ -782,23 +879,10 @@ namespace W40KRTAudioDirectMod
             GUILayout.Label("  Если включено — английские голоса замолкают на время нашей реплики.\n  Если выключено — слышны и наши, и английские голоса одновременно.", GUILayout.Width(350f));
 
             GUILayout.Space(10f);
-            string langLabel = settings.Language == "ruRU_cosy" ? "CosyVoice3" : "Qwen3";
-            string fallbackLabel = settings.Language == "ruRU_cosy" ? "Qwen3" : "CosyVoice3";
-            int primaryCount = textMappings.Count;
-            int fallbackCount = 0;
-            try
-            {
-                string fbMaps = localizationDirFallback + "mappings";
-                if (Directory.Exists(fbMaps))
-                    foreach (var f in Directory.GetFiles(fbMaps, "*.json"))
-                    {
-                        var j = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(f));
-                        var arr = j["entries"] as Newtonsoft.Json.Linq.JArray;
-                        if (arr != null) fallbackCount += arr.Count;
-                    }
-            }
-            catch { }
-            GUILayout.Label("Загружено WAV: " + langLabel + "=" + primaryCount + " + " + fallbackLabel + "(fallback)=" + fallbackCount);
+            // Счётчик fallback считается при загрузке (LoadMappings), а не каждый кадр IMGUI:
+            // раньше здесь парсилось 3,48 МБ JSON на каждый проход отрисовки.
+            int primaryCount = textMappings.Count - fallbackMappingsCount;
+            GUILayout.Label("Загружено фраз: " + settings.Language + "=" + primaryCount + " + fallback=" + fallbackMappingsCount);
 
             GUILayout.Space(10f);
             GUILayout.Label("Диагностика и улучшение озвучки", GUILayout.ExpandWidth(true));
@@ -836,7 +920,109 @@ namespace W40KRTAudioDirectMod
                 settings.Save(modEntry);
             }
 
+            GUILayout.Space(12f);
+            if (GUILayout.Button("Пак и проверка…", GUILayout.Width(200f)))
+            {
+                guiPage = 1;
+                packReport = null;
+                packFilesOnDisk = -1;
+            }
+
             GUILayout.EndVertical();
+        }
+
+        /// <summary>
+        /// Страница мода: язык, что загружено, прогресс и проверка файлов.
+        /// Рисуется ВНУТРИ настроек UMM (без GUI.Window: UMM вызывает OnGUI внутри
+        /// BeginScrollView, окно было бы обрезано — см. tmp/research/umm-page.md).
+        /// </summary>
+        private static void DrawPackPage(UnityModManager.ModEntry modEntry)
+        {
+            GUILayout.Label("<b>Пак озвучки</b>", GUILayout.ExpandWidth(true));
+            GUILayout.Space(6f);
+            if (GUILayout.Button("< Назад", GUILayout.Width(80f))) { guiPage = 0; return; }
+
+            GUILayout.Space(8f);
+            GUILayout.Label("Язык: " + settings.Language + "  (папка Localization\\" + settings.Language + ")");
+            GUILayout.Label("Языковые папки на диске: " + string.Join(", ", LanguageFolders()));
+
+            GUILayout.Space(8f);
+            GUILayout.Label("Фраз в mappings: " + textMappings.Count);
+            GUILayout.Label("Из fallback-языка: " + fallbackMappingsCount);
+            if (packFilesOnDisk >= 0) GUILayout.Label("Файлов .opus на диске: " + packFilesOnDisk);
+
+            GUILayout.Space(8f);
+            int plays = 0, skips = 0, missing = 0;
+            foreach (var kv in usageStats)
+            {
+                int v;
+                if (kv.Value.TryGetValue("plays", out v)) plays += v;
+                if (kv.Value.TryGetValue("skips", out v)) skips += v;
+                if (kv.Value.TryGetValue("missing", out v)) missing += v;
+            }
+            GUILayout.Label("Сыграно: " + plays + " · пропущено по кулдауну: " + skips + " · файл не найден: " + missing);
+
+            GUILayout.Space(8f);
+            if (GUILayout.Button("Проверить файлы пака", GUILayout.Width(220f)))
+            {
+                packReport = VerifyPack();
+            }
+            if (!string.IsNullOrEmpty(packReport))
+                GUILayout.Label(packReport);
+        }
+
+        /// <summary>Папки языков: что реально лежит в Localization/.</summary>
+        private static string[] LanguageFolders()
+        {
+            if (languageFoldersCache != null) return languageFoldersCache;
+            try
+            {
+                string root = modPath + "\\Localization";
+                if (!Directory.Exists(root)) return new string[0];
+                var list = new List<string>();
+                foreach (var d in Directory.GetDirectories(root))
+                    list.Add(Path.GetFileName(d));
+                list.Sort(StringComparer.Ordinal);
+                languageFoldersCache = list.ToArray();
+                return languageFoldersCache;
+            }
+            catch { return new string[0]; }
+        }
+
+        /// <summary>
+        /// Проверка: каждый текст из mappings ведёт на существующий файл.
+        /// Считаем и отсутствующие — это и есть «пак не на месте».
+        /// </summary>
+        private static string VerifyPack()
+        {
+            int checkedCount = 0, missing = 0, onDisk = 0;
+            string example = null;
+            try
+            {
+                for (int i = 0; i < textMappings.Count; i++)
+                {
+                    string wav = textMappings[i].Key;
+                    checkedCount++;
+                    string full = localizationDir + wav;
+                    if (!File.Exists(full) && localizationDirFallback != null)
+                        full = localizationDirFallback + wav;
+                    if (!File.Exists(full))
+                    {
+                        missing++;
+                        if (example == null) example = wav;
+                    }
+                }
+                if (Directory.Exists(localizationDir))
+                    onDisk = Directory.GetFiles(localizationDir, "*.opus", SearchOption.AllDirectories).Length;
+            }
+            catch (Exception e) { return "ошибка проверки: " + e.Message; }
+
+            packFilesChecked = checkedCount;
+            packFilesMissing = missing;
+            packFilesOnDisk = onDisk;
+            if (missing == 0)
+                return "✅ проверено записей: " + checkedCount + " · отсутствующих файлов нет";
+            return "⚠ записей: " + checkedCount + " · нет файлов: " + missing + "\n   например: " + example;
         }
 
         private static Dictionary<string, float> lastPlayedByKey = new Dictionary<string, float>();
@@ -912,6 +1098,11 @@ namespace W40KRTAudioDirectMod
         private static void LoadMappings()
         {
             textMappings.Clear();
+            textIndex.Clear();
+            mappedTexts.Clear();
+            guidIndex.Clear();
+            languageFoldersCache = null;
+            fallbackMappingsCount = 0;
             localizationDir = modPath + "\\Localization\\" + settings.Language + "\\";
             // Fallback: the other language folder (Qwen3 if primary is CosyVoice3, and vice versa)
             localizationDirFallback = settings.Language == "ruRU_cosy"
@@ -926,6 +1117,8 @@ namespace W40KRTAudioDirectMod
                 // Then load fallback language — only entries whose text is not yet mapped
                 if (Directory.Exists(localizationDirFallback))
                     LoadMappingsFromDirFallback(localizationDirFallback);
+
+                BuildGuidIndex();
             }
             catch { }
         }
@@ -965,13 +1158,36 @@ namespace W40KRTAudioDirectMod
                 string t = e["t"] != null ? e["t"].ToString() : null;
                 string w = e["w"] != null ? e["w"].ToString() : null;
                 if (string.IsNullOrEmpty(t) || string.IsNullOrEmpty(w)) continue;
-                // Only add if text not already mapped (primary takes priority)
-                bool exists = false;
-                for (int i = 0; i < textMappings.Count; i++)
-                    if (textMappings[i].Value == t) { exists = true; break; }
-                if (!exists)
-                    textMappings.Add(new KeyValuePair<string, string>(w, t));
+                // Primary приоритетнее fallback: уже занятый текст не перезаписываем.
+                if (!mappedTexts.Add(t)) continue;
+                textMappings.Add(new KeyValuePair<string, string>(w, t));
+                textIndex[t] = w;
+                fallbackMappingsCount++;
             }
+        }
+
+        /// <summary>
+        /// Индекс «guid → путь»: один рекурсивный обход папки языка при загрузке.
+        ///
+        /// Раньше на КАЖДУЮ реплику диалога вызывался
+        /// `Directory.GetFiles(localizationDir, guid + ".wav", AllDirectories)` — обход
+        /// 35 тыс. файлов на строку. Теперь O(1).
+        /// </summary>
+        private static void BuildGuidIndex()
+        {
+            guidIndex.Clear();
+            try
+            {
+                if (!Directory.Exists(localizationDir)) return;
+                foreach (var file in Directory.GetFiles(localizationDir, "*.opus", SearchOption.AllDirectories))
+                    guidIndex[Path.GetFileNameWithoutExtension(file)] = file;
+                foreach (var file in Directory.GetFiles(localizationDir, "*.wav", SearchOption.AllDirectories))
+                {
+                    string guid = Path.GetFileNameWithoutExtension(file);
+                    if (!guidIndex.ContainsKey(guid)) guidIndex[guid] = file;
+                }
+            }
+            catch { }
         }
 
         private static void LoadMappingsFile(string jsonPath)
@@ -987,7 +1203,9 @@ namespace W40KRTAudioDirectMod
                 string t = e["t"] != null ? e["t"].ToString() : null;
                 string w = e["w"] != null ? e["w"].ToString() : null;
                 if (string.IsNullOrEmpty(t) || string.IsNullOrEmpty(w)) continue;
+                if (!mappedTexts.Add(t)) continue;
                 textMappings.Add(new KeyValuePair<string, string>(w, t));
+                textIndex[t] = w;
             }
         }
 
@@ -1006,24 +1224,19 @@ namespace W40KRTAudioDirectMod
             LogTrigger("BARK full-value: " + EscapeLog(text));
 
             float now = Time.time;
-            for (int i = 0; i < textMappings.Count; i++)
+            string wav;
+            if (!textIndex.TryGetValue(n, out wav)) return;
+
+            float lastT;
+            if (lastPlayedByKey.TryGetValue(wav, out lastT) && now - lastT < GUID_COOLDOWN)
             {
-                if (textMappings[i].Value != n) continue;
-
-                string wav = textMappings[i].Key;
-
-                float lastT;
-                if (lastPlayedByKey.TryGetValue(wav, out lastT) && now - lastT < GUID_COOLDOWN)
-                {
-                    LogTrigger("BARK skip-cooldown wav=" + wav + " text=" + Shorten(text));
-                    return;
-                }
-
-                lastPlayedByKey[wav] = now;
-                LogTrigger("BARK play wav=" + wav + " text=" + Shorten(text));
-                PlayClip(wav);
+                LogTrigger("BARK skip-cooldown wav=" + wav + " text=" + Shorten(text));
                 return;
             }
+
+            lastPlayedByKey[wav] = now;
+            LogTrigger("BARK play wav=" + wav + " text=" + Shorten(text));
+            PlayClip(wav);
         }
 
         public static void OnTextSet(string value)
@@ -1037,11 +1250,10 @@ namespace W40KRTAudioDirectMod
             LogTrigger("TEXT full-value: " + EscapeLog(value));
 
             float now = Time.time;
-            for (int i = 0; i < textMappings.Count; i++)
-            {
-                if (textMappings[i].Value != n) continue;
+            string wav;
+            if (!textIndex.TryGetValue(n, out wav)) return;
 
-                string wav = textMappings[i].Key;
+            {
                 var stack = Environment.StackTrace;
 
                 // Барк-текст (BarkBlockView) — озвучивается ровно один раз при создании
@@ -1051,7 +1263,7 @@ namespace W40KRTAudioDirectMod
                 {
                     LogTrigger("TEXT skip-barkdisplay wav=" + wav);
                     TrackUsageStats(ExtractGuidFromWav(wav), "skips");
-                    break;
+                    return;
                 }
 
                 float lastT;
@@ -1100,12 +1312,16 @@ namespace W40KRTAudioDirectMod
             }
             else
             {
-                // GUID key (dialog cue): resolve in localization tree
+                // GUID key (dialog cue): сначала индекс (O(1)), потом поиск по папке.
+                string indexed;
+                if (guidIndex.TryGetValue(pathOrGuid, out indexed)) path = indexed;
                 string full = localizationDir + pathOrGuid + ".wav";
-                if (File.Exists(full)) path = full;
-                else
+                if (path == null && File.Exists(full)) path = full;
+                else if (path == null)
                 {
                     var found = Directory.GetFiles(localizationDir, pathOrGuid + ".wav", SearchOption.AllDirectories);
+                    if (found.Length == 0)
+                        found = Directory.GetFiles(localizationDir, pathOrGuid + ".opus", SearchOption.AllDirectories);
                     if (found.Length > 0) path = found[0];
                 }
                 // Fallback: try other language dir
@@ -1116,11 +1332,48 @@ namespace W40KRTAudioDirectMod
                     else
                     {
                         var found = Directory.GetFiles(localizationDirFallback, pathOrGuid + ".wav", SearchOption.AllDirectories);
+                        if (found.Length == 0)
+                            found = Directory.GetFiles(localizationDirFallback, pathOrGuid + ".opus", SearchOption.AllDirectories);
                         if (found.Length > 0) path = found[0];
                     }
                 }
             }
-            if (path == null || !File.Exists(path)) return;
+            if (path == null || !File.Exists(path))
+            {
+                // Счётчик «файл не найден»: до этого он не инкрементился нигде,
+                // и страница мода показывала ноль при реальных промахах.
+                if (pathOrGuid != null && pathOrGuid.Length == 36 && pathOrGuid[8] == '-')
+                    TrackUsageStats(pathOrGuid, "missing");
+                return;
+            }
+
+            if (path.EndsWith(".opus", StringComparison.OrdinalIgnoreCase))
+            {
+                // 1) BASS: стримит opus сам, звук через 20–50 мс (замерено).
+                if (BassPlayer.Play(path, settings.Volume / 100f))
+                {
+                    isPlayingBass = true;
+                    DuckMusic();
+                    return;
+                }
+                // 2) Декод в память → winmm waveOut (без файлов на диске).
+                string decodeError;
+                var pcm = OpusPlayer.DecodeToPcm(path, out decodeError);
+                if (pcm != null && WaveOutPlayer.Play(pcm, settings.Volume / 100f))
+                {
+                    isPlayingWave = true;
+                    DuckMusic();
+                    return;
+                }
+                // 3) Fallback: декод в WAV → MCI (если waveOut не открылся).
+                string tmpWav = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "rt_voice_opus.wav");
+                if (!OpusPlayer.TryDecodeToWav(path, tmpWav, out decodeError))
+                {
+                    LogTrigger("OPUS decode error: " + decodeError);
+                    return;
+                }
+                path = tmpWav;
+            }
 
             mciSendString("close voice", null, 0, IntPtr.Zero);
             System.Threading.Thread.Sleep(10);

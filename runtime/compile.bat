@@ -1,20 +1,28 @@
 @echo off
-setlocal enabledelayedexpansion
+setlocal
+REM Сборка мода: Roslyn (dotnet), НЕ старый csc 4.0.
+REM Причина: Concentus использует Span-API, а csc из .NET Framework 4.0 знает
+REM только C# 5 и путается в type-forwarding Unity-фасада netstandard.
+REM Подробности и проверка — runtime/W40KRTAudioDirectMod.csproj.
 
-set MANAGED=C:\Program Files (x86)\Steam\steamapps\common\Warhammer 40,000 Rogue Trader\WH40KRT_Data\Managed
-set UMM=C:\Users\Domo\AppData\LocalLow\Owlcat Games\Warhammer 40000 Rogue Trader\UnityModManager
-set CSC="C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+cd /d "%~dp0"
 
-%CSC% -nologo -target:library -out:W40KRTAudioDirectMod.dll -reference:"%MANAGED%\netstandard.dll" -reference:"%MANAGED%\Newtonsoft.Json.dll" -reference:"%MANAGED%\UnityEngine.dll" -reference:"%MANAGED%\UnityEngine.CoreModule.dll" -reference:"%MANAGED%\UnityEngine.TextRenderingModule.dll" -reference:"%MANAGED%\UnityEngine.UI.dll" -reference:"%MANAGED%\UnityEngine.IMGUIModule.dll" -reference:"%MANAGED%\0Harmony.dll" -reference:"%UMM%\UnityModManager.dll" Main.cs
-
+dotnet build W40KRTAudioDirectMod.csproj -c Release -v q --nologo
 if errorlevel 1 (
-    echo Compilation failed
+    echo.
+    echo ===== BUILD FAILED =====
     pause
-    exit /b
+    exit /b 1
+)
+
+REM В папку мода (рядом с Info.json) кладём DLL и её зависимости.
+copy /y "bin\Release\W40KRTAudioDirectMod.dll" "W40KRTAudioDirectMod.dll" >nul
+for %%f in (Concentus.dll Newtonsoft.Json.dll System.Buffers.dll System.Memory.dll System.Numerics.Vectors.dll System.Runtime.CompilerServices.Unsafe.dll) do (
+    if exist "bin\Release\%%f" copy /y "bin\Release\%%f" "%%f" >nul
 )
 
 echo.
-echo ===== Compiled successfully! =====
+echo ===== Compiled successfully =====
+echo   W40KRTAudioDirectMod.dll + зависимости
 echo.
-if exist "W40KRTAudioDirectMod.dll.cache" del "W40KRTAudioDirectMod.dll.cache"
 pause
