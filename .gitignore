@@ -77,3 +77,15 @@ data/build/
 # ─── Релизные архивы (2026-12-12) ────────────────────────────────────────────
 # Собираются `node tools/release_pack.mts` из runtime/ и pack/; в git не нужны.
 dist/
+
+# ─── Сборка мода: DLL-зависимости копируются в runtime/ (compile.bat) ─────────
+# В git лежат только входные bass.dll/bassopus.dll; остальное — выход сборки
+# (release_pack берёт их из runtime/bin/Release).
+runtime/W40KRTAudioDirectMod.dll
+runtime/Concentus.dll
+runtime/Newtonsoft.Json.dll
+runtime/System.Buffers.dll
+runtime/System.Memory.dll
+runtime/System.Numerics.Vectors.dll
+runtime/System.Runtime.CompilerServices.Unsafe.dll
+runtime/_check.bat
