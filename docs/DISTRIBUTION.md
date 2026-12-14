@@ -109,6 +109,8 @@ node tools/pack_build.mts --parts tmp/build/parts.ru.jsonl --audio tmp/phrases/r
 - фразы с подстановкой имени игрока ключей не получают вообще (`tools/pack_build.mts:125-128`);
 - чистит хвосты прошлых сборок: старую раскладку, пустые шарды, аудио без фразы
   (`tools/pack_build.mts:156-159,168-203`);
+- mappings и manifest — это JSON, потому что их читают мод (C#, Newtonsoft) и установщик
+  (PowerShell); `.mts` — только для данных проекта (каталог, касты), см. `pack/README.md`;
 - `manifest.json` и `INSTALL.md` генерируются в `pack/<lang>/`
   (`tools/pack_build.mts:205-230`).
 
