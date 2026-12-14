@@ -2,21 +2,22 @@
  "pack": "w40krt-voice-ru",
  "version": "0.1.0",
  "lang": "ru",
- "built": "2026-12-11T14:27:29.734Z",
+ "built": "2026-12-14T04:41:54.062Z",
  "engine": "voxcpm2",
  "phrases": 352,
  "mappingEntries": 713,
  "bytes": 18111408,
- "audio": "Localization/ru/",
- "mappings": "Localization/ru/mappings/",
+ "install": "Localization/ru",
+ "audio": "./",
+ "mappings": "mappings/",
  "incomplete": 35364,
  "hashes": {
-  "Localization/ru/mappings/Abelard_Werserian.json": "sha256:7143abf9c5c16e36159e35c9df98c94fd0d74e6367b0f70eae34937bb4bd60da",
-  "Localization/ru/mappings/Cassia_Orsellio.json": "sha256:81bc347b229b8fbfef6fc1f857cd2914f9e43d2b5085edd5762df5167052d2c6",
-  "Localization/ru/mappings/Generic_Male_NPC.json": "sha256:3f50836479d1c781f1711069c6e287b73e18dab42994b758485b31910f75327a",
-  "Localization/ru/mappings/Idira_Tlass.json": "sha256:154a5557ca73f1c5588490f710066459ffc42333e1988240bda13b0187c50306",
-  "Localization/ru/mappings/Kunrad_Voigtvir.json": "sha256:12fc39ba134c1e46dfd147ff6542b2ea842699a961fec44c0ef734f24e31de8e",
-  "Localization/ru/mappings/Sister_Argenta.json": "sha256:0bc626b56dcc15117073e6fcff5f9f73acfd5027bc8d64cdc4bf1723e41dcba5",
-  "Localization/ru/mappings/Theodora_von_Valancius.json": "sha256:44217c63b433a44fa24604dbb007f9ff381126aeedaeb4a5aa52be84f7959c20"
+  "mappings/Abelard_Werserian.json": "sha256:7143abf9c5c16e36159e35c9df98c94fd0d74e6367b0f70eae34937bb4bd60da",
+  "mappings/Cassia_Orsellio.json": "sha256:81bc347b229b8fbfef6fc1f857cd2914f9e43d2b5085edd5762df5167052d2c6",
+  "mappings/Generic_Male_NPC.json": "sha256:3f50836479d1c781f1711069c6e287b73e18dab42994b758485b31910f75327a",
+  "mappings/Idira_Tlass.json": "sha256:154a5557ca73f1c5588490f710066459ffc42333e1988240bda13b0187c50306",
+  "mappings/Kunrad_Voigtvir.json": "sha256:12fc39ba134c1e46dfd147ff6542b2ea842699a961fec44c0ef734f24e31de8e",
+  "mappings/Sister_Argenta.json": "sha256:0bc626b56dcc15117073e6fcff5f9f73acfd5027bc8d64cdc4bf1723e41dcba5",
+  "mappings/Theodora_von_Valancius.json": "sha256:44217c63b433a44fa24604dbb007f9ff381126aeedaeb4a5aa52be84f7959c20"
  }
 }
