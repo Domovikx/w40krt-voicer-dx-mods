@@ -49,8 +49,10 @@ if (-not (Test-Path -LiteralPath $manifestPath)) { Fail "нет manifest.json в
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
 $lang = $manifest.lang
 if (-not $lang) { Fail "в манифесте нет lang" }
-$srcLangDir = Join-Path $PackDir "Localization\$lang"
-if (-not (Test-Path -LiteralPath $srcLangDir)) { Fail "в паке нет Localization\$lang" }
+# Раскладка пака = содержимое папки языка; куда копировать — говорит manifest.install.
+$installRel = $manifest.install
+if (-not $installRel) { $installRel = "Localization/$lang" }
+$srcLangDir = $PackDir
 
 $opusCount = (Get-ChildItem -LiteralPath $srcLangDir -Recurse -Filter *.opus | Measure-Object).Count
 if ($opusCount -eq 0) { Fail "в паке нет ни одного .opus" }
@@ -70,13 +72,13 @@ if ($game -and -not $Force) {
 }
 
 # ── 4. Staging + проверка хешей ────────────────────────────────────────────
-$targetDir = Join-Path $ModDir "Localization\$lang"
-$staging = Join-Path $ModDir "Localization\$lang.staging"
+$targetDir = Join-Path $ModDir $installRel
+$staging = Join-Path $ModDir "$installRel.staging"
 if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
 New-Item -ItemType Directory -Path $staging | Out-Null
 
 Write-Host "копирую во staging…"
-Copy-Item -Path (Join-Path $srcLangDir "*") -Destination $staging -Recurse -Force
+Copy-Item -Path (Join-Path $srcLangDir "*") -Destination $staging -Recurse -Force -Exclude "manifest.json","INSTALL.md"
 
 # Хеши манифеста относятся к mappings; аудио проверяем по количеству.
 $checked = 0
@@ -103,7 +105,7 @@ if ($DryRun) {
 }
 
 # ── 5. Атомарная замена с ретраями ─────────────────────────────────────────
-$backup = Join-Path $ModDir "Localization\$lang.old"
+$backup = Join-Path $ModDir "$installRel.old"
 if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Recurse -Force }
 
 $done = $false

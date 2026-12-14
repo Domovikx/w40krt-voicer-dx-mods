@@ -272,7 +272,7 @@ test("нативная озвучка — только у языков с дуб
  */
 test("пак: mappings указывают на существующие файлы, ключи уникальны", () => {
   const packDir = join(ROOT, "pack", "ru");
-  const mapsDir = join(packDir, "Localization", "ru", "mappings");
+  const mapsDir = join(packDir, "mappings");
   const hasPack = existsSync(mapsDir);
   if (!hasPack) return; // пак не собран — тест пропускается
 
@@ -301,7 +301,7 @@ test("пак: mappings указывают на существующие файл
       if (wav.startsWith("Localization/") || wav.startsWith("Localization\\")) {
         problems.push(`${name}: w начинается с Localization/ — мод не найдёт файл`);
       }
-      if (!existsSync(join(mapsDir, "..", wav))) problems.push(`${name}: нет файла ${wav}`);
+      if (!existsSync(join(packDir, wav))) problems.push(`${name}: нет файла ${wav}`);
     }
   }
 

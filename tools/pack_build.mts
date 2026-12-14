@@ -87,11 +87,10 @@ function main(): number {
       continue;
     }
 
-    // Раскладка ровно как у мода: <mod>/Localization/<lang>/<bucket>/<guid>.opus.
-    // Раньше бакет лежал сразу под Localization/ — установщик копировал в
-    // Localization/<lang>/ и получался лишний уровень.
-    // Путь файла в паке (он же в манифесте).
-    const rel = `Localization/${lang}/${bucket}/${guid}.opus`;
+    // Раскладка пака = СОДЕРЖИМОЕ папки языка: pack/<lang>/<Cast>/<guid>.opus.
+    // Ни `Localization/`, ни второго `<lang>` внутри нет — куда это класть,
+    // говорит manifest.install. Так путь не маслянится: pack/ru/Abelard_Werserian/…
+    const rel = `${bucket}/${guid}.opus`;
     // Путь для mappings — ОТНОСИТЕЛЬНО папки языка: мод склеивает
     // localizationDir + w, а localizationDir уже = <mod>/Localization/<lang>/.
     const wavKey = `${bucket}/${guid}.opus`;
@@ -145,7 +144,7 @@ function main(): number {
   }
 
   // mappings: шард на бакет, формат мода {"entries":[{"t","w"}]}
-  const mapsDir = join(outRoot, "Localization", lang, "mappings");
+  const mapsDir = join(outRoot, "mappings");
   mkdirSync(mapsDir, { recursive: true });
   const hashes: Record<string, string> = {};
   let entriesTotal = 0;
@@ -161,20 +160,13 @@ function main(): number {
     entries.sort((a, b) => a.w.localeCompare(b.w) || a.t.localeCompare(b.t));
     const file = join(mapsDir, `${bucket}.json`);
     writeFileSync(file, `${JSON.stringify({ version: 1, entries }, null, 1)}\n`, "utf8");
-    hashes[`Localization/${lang}/mappings/${bucket}.json`] = `sha256:${createHash("sha256").update(readFileSync(file)).digest("hex")}`;
+    hashes[`mappings/${bucket}.json`] = `sha256:${createHash("sha256").update(readFileSync(file)).digest("hex")}`;
     entriesTotal += entries.length;
   }
 
-  // Чистим хвосты прошлой сборки, включая СТАРУЮ раскладку (бакеты лежали прямо
-  // под Localization/, а mappings — в корне пака). Иначе после смены раскладки
-  // в паке остаются две копии аудио.
-  const locRoot = join(outRoot, "Localization");
-  if (existsSync(locRoot)) {
-    for (const entry of readdirSync(locRoot)) {
-      if (entry !== lang) rmSync(join(locRoot, entry), { recursive: true, force: true });
-    }
-  }
-  rmSync(join(outRoot, "mappings"), { recursive: true, force: true });
+  // Чистим хвосты прошлой сборки: старая вложенная раскладка
+  // (`Localization/<lang>/…`) удаляется целиком, иначе в паке остаются копии.
+  rmSync(join(outRoot, "Localization"), { recursive: true, force: true });
 
   // Чистим хвосты прошлой сборки: аудио без фразы и mappings без бакета.
   let removed = 0;
@@ -193,7 +185,7 @@ function main(): number {
       }
     }
   };
-  walk(join(outRoot, "Localization"));
+  walk(outRoot);
   for (const name of existsSync(mapsDir) ? readdirSync(mapsDir) : []) {
     if (!name.endsWith(".json")) continue;
     if (!shards.has(basename(name, ".json"))) {
@@ -211,8 +203,10 @@ function main(): number {
     phrases: keepAudio.size,
     mappingEntries: entriesTotal,
     bytes,
-    audio: `Localization/${lang}/`,
-    mappings: `Localization/${lang}/mappings/`,
+    // Куда копировать содержимое пака: <mod>/Localization/<lang>/
+    install: `Localization/${lang}`,
+    audio: "./",
+    mappings: "mappings/",
     incomplete: incomplete.length,
     hashes,
   };
@@ -220,8 +214,9 @@ function main(): number {
   writeFileSync(
     join(outRoot, "INSTALL.md"),
     `# Установка пака ${lang}\n\n` +
-      `1. Скопировать папку \`pack/${lang}/Localization/${lang}\` в папку мода так, чтобы вышло\n` +
-      `   \`<мод>/Localization/${lang}/\` (внутри — \`<Cast>/*.opus\` и \`mappings/*.json\`).\n` +
+      `1. Скопировать СОДЕРЖИМОЕ \`pack/${lang}/\` (всё, кроме \`manifest.json\` и этого файла)\n` +
+      `   в \`<мод>/Localization/${lang}/\` — там окажутся \`<Cast>/*.opus\` и \`mappings/*.json\`.\n` +
+      `   Проще: \`powershell -File tools/pack_install.ps1 -PackDir pack/${lang}\`.\n` +
       `2. В настройках мода в UMM выбрать язык \`${lang}\`.\n\n` +
       `Фраз: ${keepAudio.size}, записей в mappings: ${entriesTotal}, ` +
       `размер: ${(bytes / 1024 / 1024).toFixed(1)} МБ.\n` +

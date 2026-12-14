@@ -98,9 +98,10 @@ node tools/pack_build.mts --parts tmp/build/parts.ru.jsonl --audio tmp/phrases/r
   в `PATH`;
 - пишет атомарно: сначала `<guid>.opus.part`, потом `rename`
   (`tools/pack_build.mts:101-102,117-118`) — битый файл в пак не попадёт;
-- раскладка ровно под установку: `pack/<lang>/Localization/<lang>/<Cast>/<guid>.opus`
-  (`tools/pack_build.mts:90-99`);
-- mappings шардируются по касту: `pack/<lang>/Localization/<lang>/mappings/<Cast>.json`,
+- раскладка пака = СОДЕРЖИМОЕ папки языка: `pack/<lang>/<Cast>/<guid>.opus`
+  (`tools/pack_build.mts:90-99`). Ни `Localization/`, ни второго `<lang>` внутри нет —
+  куда копировать, написано в `manifest.install`;
+- mappings шардируются по касту: `pack/<lang>/mappings/<Cast>.json`,
   формат `{"version":1,"entries":[{"t":<текст>,"w":<путь>}]}`
   (`tools/pack_build.mts:147-166`);
 - на одну фразу — N+1 записей (текст каждой части + вся фраза), все на один файл
@@ -115,15 +116,17 @@ node tools/pack_build.mts --parts tmp/build/parts.ru.jsonl --audio tmp/phrases/r
 
 ```
 pack/ru/
-  manifest.json
+  manifest.json          # lang: "ru", install: "Localization/ru"
   INSTALL.md
-  Localization/ru/<Cast>/<guid>.opus
-  Localization/ru/mappings/<Cast>.json
+  <Cast>/<guid>.opus
+  mappings/<Cast>.json
 ```
 
 `manifest.json` — единственное место, где написано «что это за пак»:
 
 - `pack`, `lang` — имя и код языка (`tools/pack_build.mts:206,208`);
+- `install` — куда копировать содержимое пака, относительно папки мода
+  (`Localization/<lang>`, `tools/pack_build.mts:207`);
 - `version` — **жёстко зашито `0.1.0`** (`tools/pack_build.mts:207`), автоматического
   бампа нет; `built` — ISO-время сборки (`tools/pack_build.mts:209`);
 - `engine` — тоже литерал `voxcpm2` (`tools/pack_build.mts:210`);
@@ -194,8 +197,9 @@ powershell -ExecutionPolicy Bypass -File tools/pack_install.ps1 -PackDir pack/ru
 
 Ручной путь (fallback, если PowerShell недоступен):
 
-- скопировать `pack/<lang>/Localization/<lang>` в папку мода так, чтобы получилось
-  `<мод>/Localization/<lang>/` (`pack/ru/INSTALL.md:3-4`);
+- скопировать СОДЕРЖИМОЕ `pack/<lang>` (всё, кроме `manifest.json` и `INSTALL.md`)
+  в `<мод>/Localization/<lang>/` — ровно то, что делает установщик по `manifest.install`
+  (`pack/ru/INSTALL.md:3-6`);
 - в настройках мода в UMM выставить язык, **совпадающий с именем папки**
   (`pack/ru/INSTALL.md:5`, `runtime/Main.cs:50`);
 - вручную ничего не переименовывать «на глаз»: имя папки — это значение `Language`
@@ -207,7 +211,8 @@ powershell -ExecutionPolicy Bypass -File tools/pack_install.ps1 -PackDir pack/ru
   `Localization\ru` (`tools/pack_install.ps1:73`);
 - мод читает `Localization\<settings.Language>` (`runtime/Main.cs:50`);
 - значение по умолчанию — `ru` (`runtime/Main.cs:17`), и переключатель языка строит список
-  из фактических папок `Localization\` — то есть пак, положенный в `Localizationu`,
+  из фактических папок `Localization\` — то есть пак, положенный в `Localization
+u`,
   виден и выбирается без ручных правок;
 - на машине владельца в `Settings.xml` стоит `Language=ru` — поэтому пак `Localization\ru`
   сейчас и работает;

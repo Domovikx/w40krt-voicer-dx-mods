@@ -120,9 +120,11 @@ function main(): number {
   const mainArchive = build(bin, `W40KRT-Voice-main-v${version}.7z`, mainFiles, 9);
 
   // ── voice: только папка языка ─────────────────────────────────────────────
-  const langRoot = join(ROOT, "pack", lang, "Localization", lang);
+  // Пак теперь плоский: pack/<lang>/<Cast>/… + mappings/. В архив кладём его
+  // содержимое с префиксом Localization/<lang>/ — «распаковал в папку мода = поставил».
+  const langRoot = join(ROOT, "pack", lang);
   if (!existsSync(langRoot)) {
-    console.error(`нет pack/${lang}/Localization/${lang} — собери: node tools/pack_build.mts --lang ${lang}`);
+    console.error(`нет pack/${lang} — собери: node tools/pack_build.mts --lang ${lang}`);
     return 1;
   }
   const voiceFiles: [string, string][] = [];
@@ -130,7 +132,9 @@ function main(): number {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const path = join(dir, entry.name);
       if (entry.isDirectory()) walk(path, `${relBase}/${entry.name}`);
-      else voiceFiles.push([`${relBase}/${entry.name}`, path]);
+      else if (entry.name !== "manifest.json" && entry.name !== "INSTALL.md") {
+        voiceFiles.push([`${relBase}/${entry.name}`, path]);
+      }
     }
   };
   walk(langRoot, `Localization/${lang}`);
