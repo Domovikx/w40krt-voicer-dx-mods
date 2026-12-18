@@ -1,0 +1,23 @@
+{
+ "pack": "w40krt-voice-zh",
+ "version": "0.1.0",
+ "lang": "zh",
+ "built": "2026-12-16T04:21:50.013Z",
+ "engine": "voxcpm2",
+ "phrases": 346,
+ "mappingEntries": 693,
+ "bytes": 18474387,
+ "install": "Localization/zh",
+ "audio": "./",
+ "mappings": "mappings/",
+ "incomplete": 35370,
+ "hashes": {
+  "mappings/Abelard_Werserian.json": "sha256:4a1317f3cd5a84163e34291688f640323dd92714505a76b526a77399172339d7",
+  "mappings/Cassia_Orsellio.json": "sha256:3b59ab0c45a0727f4ee586c047227373c17a414f2ffa16700b4441f824825d1b",
+  "mappings/Generic_Male_NPC.json": "sha256:fc89848a4ec0d77d9b6a72cd924854fa25e91357b95e417b52a7e05980f011c7",
+  "mappings/Idira_Tlass.json": "sha256:fe8a78bc524335a327442208921c1eed0a6c939827332b9212ccd0b3e75ce862",
+  "mappings/Kunrad_Voigtvir.json": "sha256:f29145c2a2a6868b6aa2dd51402e73caaaa83ab60cce68e4c6d5c217222deb8c",
+  "mappings/Sister_Argenta.json": "sha256:5ecb5e80d20db729074bba281686987afc7c42076d067f3d9a06209d18207e8f",
+  "mappings/Theodora_von_Valancius.json": "sha256:255efa0d8638b1d9e84263802b2a37e545e8051ebe01638627fe9c7b11ec5836"
+ }
+}
