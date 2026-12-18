@@ -60,5 +60,10 @@ cargo test
 
 - `docs/MIGRATION_RUST_FIRST.md` — этапы, приёмка, замеры, риски.
 - `docs/REVIEW_2026-12-06.md` — почему всё так (находки P0/P1 старого дерева).
-- Старый репозиторий (архив, только чтение):
-  `%LOCALAPPDATA%Low\Owlcat Games\Warhammer 40000 Rogue Trader\UnityModManager\W40KRTAudioDirectMod`
+- `docs/history/` — старые документы (`cosyvoice3.md`, `EN_HUNT_GUIDE.md`).
+- `catalog_2/` — унаследованные данные env-desc (пауза, см. `docs/ENV_DESC_PIVOT.md`).
+- **Старый репозиторий `Domovikx/W40KRTAudioDirectMod` депрекейтнут 2026-12-18**
+  (переведён в приват, будет удалён). Не использовать и не править в нём ничего.
+  Папка `%LOCALAPPDATA%Low\...\UnityModManager\W40KRTAudioDirectMod` — это
+  **папка установки мода в игру** (её имя задаёт UMM `Id`), а не исходники;
+  источник истины — этот репозиторий.
