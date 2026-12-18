@@ -25,8 +25,18 @@ function resolveGroup(inner: string, lang: string): string {
   if (inner.startsWith("/")) return ""; // закрывающий тег {/g}
   // Имя игрока и кличка питомца — произносимые слова; для озвучки заглушки
   // (решение владельца 2026-12-09), как в `crates/dxv-corpus::resolve_group`.
-  if (inner === "name" || inner === "rt_name") return lang === "ru" ? "Кэп" : "Cap";
-  if (inner === "petname") return lang === "ru" ? "Пет" : "Pet";
+  if (inner === "name" || inner === "rt_name") {
+    if (lang === "ru") return "Кэп";
+    if (lang === "zh") return "舰长";
+    if (lang === "ja") return "艦長";
+    return "Cap";
+  }
+  if (inner === "petname") {
+    if (lang === "ru") return "Пет";
+    if (lang === "zh") return "宠物";
+    if (lang === "ja") return "ペット";
+    return "Pet";
+  }
   const bar = inner.indexOf("|");
   if (bar < 0) return ""; // {n}, {i}, {br} — служебное
   const name = inner.slice(0, bar);

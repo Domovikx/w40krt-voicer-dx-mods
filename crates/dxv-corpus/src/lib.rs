@@ -292,6 +292,12 @@ fn placeholder(lang: &str, pet: bool) -> &'static str {
     match (lang, pet) {
         ("ru", false) => "Кэп",
         ("ru", true) => "Пет",
+        // В китайской локали к игроку обращаются «舰长» (капитан) — латинское
+        // «Cap» внутри иероглифов читается как мусор.
+        ("zh", false) => "舰长",
+        ("zh", true) => "宠物",
+        ("ja", false) => "艦長",
+        ("ja", true) => "ペット",
         (_, false) => "Cap",
         (_, true) => "Pet",
     }
