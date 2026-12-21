@@ -93,6 +93,7 @@ async function main(): Promise<number> {
   const masterDir = join(ROOT, arg(argv, "--master", `tmp/work/phrases_${lang}_master`)!);
   const dxv = join(ROOT, arg(argv, "--dxv", "tmp/target/debug/dxv.exe")!);
   const concurrency = Math.max(1, Number(arg(argv, "--concurrency", "6")));
+  const noPack = argv.includes("--no-pack");
 
   if (!existsSync(partsPath)) {
     console.error(`нет ${rel(partsPath)}`);
@@ -163,12 +164,26 @@ async function main(): Promise<number> {
   const asmCode = await run(dxv, ["audio", "assemble", "--parts", rel(partsPath), "--in", rel(normDir), "--out", rel(phrasesDir)], "assemble");
   if (asmCode !== 0) return 1;
 
-  // 4. Мастер фраз (gain −16 LUFS) — только новые/устаревшие относительно склейки.
+  // 4. Мастер фраз (gain −16 LUFS) — только новые/устаревшие.
+  // Сравниваем не с mtime склеенной фразы (assemble переписывает ВСЕ файлы
+  // каждый запуск), а с mtime её нормализованных частей — они меняются только
+  // когда часть появилась/перегенерирована.
+  const normMtime = new Map<string, number>();
+  for (const { guid, partFiles } of complete) {
+    let max = 0;
+    for (const f of partFiles) {
+      const dst = join(normDir, f);
+      if (existsSync(dst)) max = Math.max(max, statSync(dst).mtimeMs);
+    }
+    normMtime.set(guid, max);
+  }
   mkdirp(masterDir);
   const phraseNames = readdirSync(phrasesDir).filter((f) => f.endsWith(".wav"));
   const pendingPhrases = phraseNames.filter((f) => {
     const dst = join(masterDir, f);
-    return !existsSync(dst) || statSync(dst).mtimeMs < statSync(join(phrasesDir, f)).mtimeMs;
+    if (!existsSync(dst)) return true;
+    const srcMtime = normMtime.get(basename(f, ".wav")) ?? 0;
+    return statSync(dst).mtimeMs < srcMtime;
   });
   say(`мастер фраз: всего ${phraseNames.length}, к обработке ${pendingPhrases.length}`);
   if (pendingPhrases.length > 0) {
@@ -193,8 +208,26 @@ async function main(): Promise<number> {
   }
 
   // 5. Пак: Opus + mappings + manifest.
+  if (noPack) {
+    say("--no-pack: сборка пака пропущена");
+    return 0;
+  }
   say("сборка пака (pack_build)…");
-  const packCode = await run(process.execPath, ["tools/pack_build.mts", "--parts", rel(partsPath), "--audio", rel(masterDir), "--lang", lang], "pack_build");
+  const packCode = await run(
+    process.execPath,
+    [
+      "tools/pack_build.mts",
+      "--parts",
+      rel(partsPath),
+      "--audio",
+      rel(masterDir),
+      "--lang",
+      lang,
+      "--concurrency",
+      String(concurrency),
+    ],
+    "pack_build",
+  );
   if (packCode !== 0) return 1;
   say(`готово: pack/${lang}`);
   return 0;

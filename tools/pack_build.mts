@@ -17,7 +17,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
@@ -50,13 +50,50 @@ function arg(argv: readonly string[], name: string, fallback?: string): string |
   return i !== -1 ? argv[i + 1] : fallback;
 }
 
-function main(): number {
+/** Кодирование одного WAV в Opus (ffmpeg); промис — чтобы гнать N файлов параллельно. */
+function encodeOpus(src: string, tmp: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(
+      "ffmpeg",
+      [
+        "-y", "-loglevel", "error",
+        "-i", src,
+        "-ac", String(AUDIO.channels),
+        "-ar", String(AUDIO.opus.sampleRate),
+        "-c:a", AUDIO.opus.codec,
+        "-b:a", `${AUDIO.opus.bitrateKbps}k`,
+        "-f", "opus",
+        tmp,
+      ],
+      { stdio: ["ignore", "ignore", "pipe"] },
+    );
+    let err = "";
+    child.stderr?.on("data", (d: Buffer) => {
+      err += d.toString("utf8");
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(err.slice(-400) || `ffmpeg exit=${code}`));
+    });
+  });
+}
+
+interface EncodeItem {
+  readonly guid: string;
+  readonly src: string;
+  readonly dst: string;
+  readonly tmp: string;
+}
+
+async function main(): Promise<number> {
   const argv = process.argv.slice(2);
   const partsPath = arg(argv, "--parts");
   const audioDir = arg(argv, "--audio");
   const lang = arg(argv, "--lang", "ru")!;
+  const concurrency = Math.max(1, Number(arg(argv, "--concurrency", "1")));
   if (!partsPath || !audioDir) {
-    console.error("использование: node tools/pack_build.mts --parts <parts.jsonl> --audio <dir с <guid>.wav> [--lang ru]");
+    console.error("использование: node tools/pack_build.mts --parts <parts.jsonl> --audio <dir с <guid>.wav> [--lang ru] [--concurrency N]");
     return 2;
   }
 
@@ -75,6 +112,7 @@ function main(): number {
 
   const shards = new Map<string, Entry[]>();
   const incomplete: string[] = [];
+  const encodeQueue: EncodeItem[] = [];
   let encoded = 0;
   let bytes = 0;
 
@@ -98,25 +136,7 @@ function main(): number {
     mkdirSync(dirname(dst), { recursive: true });
 
     // Атомарная запись: ffmpeg пишет .part, потом rename — битый файл в пак не попадёт.
-    const tmp = `${dst}.part`;
-    execFileSync(
-      "ffmpeg",
-      [
-        "-y", "-loglevel", "error",
-        "-i", src,
-        "-ac", String(AUDIO.channels),
-        "-ar", String(AUDIO.opus.sampleRate),
-        "-c:a", AUDIO.opus.codec,
-        "-b:a", `${AUDIO.opus.bitrateKbps}k`,
-        "-f", "opus",
-        tmp,
-      ],
-      { stdio: "pipe" },
-    );
-    rmSync(dst, { force: true });
-    renameSync(tmp, dst);
-    encoded += 1;
-    bytes += statSync(dst).size;
+    encodeQueue.push({ guid, src, dst, tmp: `${dst}.part` });
 
     // Записи: каждая часть + вся фраза, все на один файл (как в старом моде).
     const entries = shards.get(bucket) ?? [];
@@ -142,6 +162,34 @@ function main(): number {
     if (!dynamic && isUsableKey(whole) && !seen.has(whole)) entries.push({ t: whole, w: wavKey });
     shards.set(bucket, entries);
   }
+
+  // Кодирование: N параллельных ffmpeg (по умолчанию 1 — прежнее поведение).
+  // Ошибка любого файла прерывает сборку до записи mappings/manifest.
+  let cursor = 0;
+  let encodeError: unknown = null;
+  const worker = async (): Promise<void> => {
+    for (;;) {
+      if (encodeError) return;
+      const idx = cursor;
+      cursor += 1;
+      const item = encodeQueue[idx];
+      if (!item) return;
+      try {
+        await encodeOpus(item.src, item.tmp);
+        rmSync(item.dst, { force: true });
+        renameSync(item.tmp, item.dst);
+        encoded += 1;
+        bytes += statSync(item.dst).size;
+      } catch (error) {
+        encodeError = error;
+        rmSync(item.tmp, { force: true });
+        console.error(`fail ${item.guid}: ${String(error).slice(0, 160)}`);
+        return;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, encodeQueue.length || 1) }, () => worker()));
+  if (encodeError) return 1;
 
   // mappings: шард на бакет, формат мода {"entries":[{"t","w"}]}
   const mapsDir = join(outRoot, "mappings");
@@ -233,4 +281,4 @@ function main(): number {
   return encoded === 0 ? 1 : 0;
 }
 
-process.exitCode = main();
+process.exitCode = await main();
