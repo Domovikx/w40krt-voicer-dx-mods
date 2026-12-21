@@ -45,6 +45,7 @@ _DLL_DIRS = _add_ffmpeg_dlls()
 
 import argparse
 import json
+import subprocess
 import sys
 import time
 import wave
@@ -53,6 +54,42 @@ from pathlib import Path
 import numpy as np
 
 MODEL_DIR = r"C:\tools\voxcpm2\models\VoxCPM2"
+
+
+def gpu_temp_c() -> float | None:
+    """Температура GPU (°C) через nvidia-smi; None если недоступна."""
+    try:
+        res = subprocess.run(
+            ["nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader,nounits"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if res.returncode != 0:
+            return None
+        line = res.stdout.strip().splitlines()[0]
+        return float(line)
+    except Exception:
+        return None
+
+
+def thermal_wait(temp_max: float, temp_resume: float, poll: float = 5.0) -> None:
+    """Щадящий режим: если GPU горячее temp_max — ждём, пока остынет до temp_resume."""
+    current = gpu_temp_c()
+    if current is None or current < temp_max:
+        return
+    print(
+        json.dumps({"stage": "thermal", "temp": round(current, 1), "action": "pause", "resume_at": temp_resume}),
+        flush=True,
+    )
+    while current is not None and current > temp_resume:
+        time.sleep(poll)
+        current = gpu_temp_c()
+    print(
+        json.dumps({"stage": "thermal", "temp": None if current is None else round(current, 1), "action": "resume"}),
+        flush=True,
+    )
 
 
 def save_wav(path: Path, wav: np.ndarray, sr: int) -> dict:
@@ -81,6 +118,11 @@ def main() -> int:
     # иначе `denoise: true` в задании молча игнорируется (модель без денойзера).
     ap.add_argument("--denoise", action="store_true")
     ap.add_argument("--root", default=".")
+    # Щадящий (фоновый) режим — чтобы не греть карту под 100 %:
+    # пауза после каждой части и контроль температуры GPU (0 = выключено).
+    ap.add_argument("--cooldown", type=float, default=0.0)
+    ap.add_argument("--gpu-temp-max", type=float, default=0.0)
+    ap.add_argument("--gpu-temp-resume", type=float, default=0.0)
     args = ap.parse_args()
 
     root = Path(args.root).resolve()
@@ -136,6 +178,8 @@ def main() -> int:
             failed += 1
             print(json.dumps({"id": job["id"], "status": "error", "error": f"нет референса {ref}"}), flush=True)
             continue
+        if args.gpu_temp_max > 0:
+            thermal_wait(args.gpu_temp_max, args.gpu_temp_resume)
         started = time.perf_counter()
         try:
             wav = model.generate(
@@ -166,7 +210,11 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001 — падение одной фразы не должно ронять очередь
             failed += 1
             print(json.dumps({"id": job["id"], "status": "error", "error": str(exc)[:300]}, ensure_ascii=False), flush=True)
+            if args.cooldown > 0:
+                time.sleep(args.cooldown)
             continue
+        if args.cooldown > 0:
+            time.sleep(args.cooldown)
         if index % 10 == 0:
             wall = time.perf_counter() - t_start
             print(f"[{index}/{len(jobs)}] ok={done} skip={skipped} fail={failed} wall={wall:.0f}s", file=sys.stderr, flush=True)
