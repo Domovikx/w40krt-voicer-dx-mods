@@ -153,6 +153,7 @@ def main() -> int:
     done = skipped = failed = 0
     total_audio = 0.0
     t_start = time.perf_counter()
+    consecutive_cuda_errors = 0
 
     for index, job in enumerate(jobs, start=1):
         out = root / job["outPath"]
@@ -193,6 +194,7 @@ def main() -> int:
             elapsed = time.perf_counter() - started
             total_audio += meta["sec"]
             done += 1
+            consecutive_cuda_errors = 0
             print(
                 json.dumps(
                     {
@@ -209,9 +211,18 @@ def main() -> int:
             )
         except Exception as exc:  # noqa: BLE001 — падение одной фразы не должно ронять очередь
             failed += 1
-            print(json.dumps({"id": job["id"], "status": "error", "error": str(exc)[:300]}, ensure_ascii=False), flush=True)
+            msg = str(exc)[:300]
+            print(json.dumps({"id": job["id"], "status": "error", "error": msg}, ensure_ascii=False), flush=True)
             if args.cooldown > 0:
                 time.sleep(args.cooldown)
+            # Сломанный CUDA-контекст валит все задания подряд — не молотим вхолостую.
+            if "CUDA error" in msg or "CUDA out of memory" in msg:
+                consecutive_cuda_errors += 1
+                if consecutive_cuda_errors >= 3:
+                    print(json.dumps({"stage": "abort", "reason": "3 CUDA-ошибки подряд — остановка батча"}), flush=True)
+                    break
+            else:
+                consecutive_cuda_errors = 0
             continue
         if args.cooldown > 0:
             time.sleep(args.cooldown)
