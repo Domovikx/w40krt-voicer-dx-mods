@@ -12,7 +12,9 @@
  * фразам (склейка быстрая, Opus — по сохранённому правилу целиком).
  *
  * Запуск:
- *   node tools/pack_refresh.mts --lang ru [--concurrency 6] [--dxv tmp/target/debug/dxv.exe]
+ *   node tools/pack_refresh.mts --lang ru [--concurrency N] [--dxv tmp/target/debug/dxv.exe]
+ *
+ * Конкурентность по умолчанию: 2 днём, 4 ночью (22:00–06:30 MSK) — фоновый режим.
  */
 
 import { spawn } from "node:child_process";
@@ -92,7 +94,13 @@ async function main(): Promise<number> {
   const phrasesDir = join(ROOT, arg(argv, "--phrases", `tmp/work/phrases_${lang}`)!);
   const masterDir = join(ROOT, arg(argv, "--master", `tmp/work/phrases_${lang}_master`)!);
   const dxv = join(ROOT, arg(argv, "--dxv", "tmp/target/debug/dxv.exe")!);
-  const concurrency = Math.max(1, Number(arg(argv, "--concurrency", "6")));
+  // Фоновая нагрузка CPU: днём 2 потока, ночью (22:00–06:30 MSK) — 4 (решение владельца 2026-12-22).
+  // Часовой пояс не зависит от системного: UTC+3 (Москва).
+  const msk = new Date(Date.now() + 3 * 3600_000);
+  const mskHour = msk.getUTCHours() + msk.getUTCMinutes() / 60;
+  const autoConcurrency = mskHour >= 22 || mskHour < 6.5 ? 4 : 2;
+  const concurrencyArg = arg(argv, "--concurrency");
+  const concurrency = Math.max(1, Number(concurrencyArg ?? autoConcurrency));
   const noPack = argv.includes("--no-pack");
 
   if (!existsSync(partsPath)) {

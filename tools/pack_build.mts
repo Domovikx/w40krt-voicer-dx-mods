@@ -114,6 +114,7 @@ async function main(): Promise<number> {
   const incomplete: string[] = [];
   const encodeQueue: EncodeItem[] = [];
   let encoded = 0;
+  let skipped = 0;
   let bytes = 0;
 
   for (const [guid, parts] of byGuid) {
@@ -135,8 +136,16 @@ async function main(): Promise<number> {
     const dst = join(outRoot, rel);
     mkdirSync(dirname(dst), { recursive: true });
 
-    // Атомарная запись: ffmpeg пишет .part, потом rename — битый файл в пак не попадёт.
-    encodeQueue.push({ guid, src, dst, tmp: `${dst}.part` });
+    // Инкрементальность: готовый opus свежее исходного мастера не перекодируем.
+    // ffmpeg/libopus кладёт в Ogg новый случайный serial на каждый энкод — иначе
+    // весь пак выглядел бы изменённым при каждой пересборке.
+    if (existsSync(dst) && statSync(dst).mtimeMs >= statSync(src).mtimeMs) {
+      skipped += 1;
+      bytes += statSync(dst).size;
+    } else {
+      // Атомарная запись: ffmpeg пишет .part, потом rename — битый файл в пак не попадёт.
+      encodeQueue.push({ guid, src, dst, tmp: `${dst}.part` });
+    }
 
     // Записи: каждая часть + вся фраза, все на один файл (как в старом моде).
     const entries = shards.get(bucket) ?? [];
@@ -273,12 +282,12 @@ async function main(): Promise<number> {
   );
 
   console.log(`пак ${lang}: ${relative(ROOT, outRoot)}`);
-  console.log(`  фраз (файлов): ${encoded} · ${(bytes / 1024 / 1024).toFixed(2)} МБ`);
+  console.log(`  фраз (файлов): ${encoded + skipped} · ${(bytes / 1024 / 1024).toFixed(2)} МБ`);
   const shardFiles = [...shards.values()].filter((entries) => entries.length > 0).length;
   console.log(`  записей mappings: ${entriesTotal} в ${shardFiles} файлах`);
   if (removed > 0) console.log(`  удалено лишних: ${removed}`);
   if (incomplete.length > 0) console.log(`  неполных фраз (нет аудио): ${incomplete.length}`);
-  return encoded === 0 ? 1 : 0;
+  return encoded + skipped === 0 ? 1 : 0;
 }
 
 process.exitCode = await main();
